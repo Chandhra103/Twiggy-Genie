@@ -55,6 +55,8 @@ def test_eight_tools_registered():
         "search_restaurants",
         "get_menu",
         "add_to_cart",
+        "update_cart_item",
+        "remove_from_cart",
         "view_cart",
         "preview_order",
         "place_order",

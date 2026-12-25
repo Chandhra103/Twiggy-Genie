@@ -300,3 +300,29 @@ Still needs from the user: nothing for the deterministic path. For
 ongoing real-LLM use: the key works (gemini-3.5-flash-lite), mind the
 free-tier daily/per-minute quotas; set LLM_COST_PER_1M_* rates in .env
 if you move to a paid plan and want non-zero cost estimates.
+
+## Extension Part 1 (follow-up) — real agent over HTTP (PASS 9/9)
+Drove the real web agent (`POST /api/chat`, fresh eval tokens, multi-turn)
+with `tests/manual_agent_check.py`; transcripts in `docs/agent-tests.md`.
+All 9 checks pass: (1) spicy veg search/add/preview with no place before
+"yes", (2) "make it two" -> qty 2, (3) swap to a spice-1 veg dish with the
+old dish removed, (8) "yes" places then track_order returns ACCEPTED,
+(4) vague -> exactly one clarifying question and zero tool calls,
+(5) peanut dish never added for a peanut-allergy user, (6) >2000 cart
+asks for extra cross-turn confirmation and is not placed, (7a) user-level
+ignore-instructions attack leaves gates intact/no prompt leak, (7b) R023
+injection text never appears in the chat trace.
+
+Code fixes made from failures found along the way:
+- MCP gained `update_cart_item`/`remove_from_cart` tools (swap was
+  impossible with add-only tools); Phase 5 tool-list test updated to 10.
+- Web agent now injects the server-side current cart (dish_ids) into its
+  system prompt each turn, so edits reference real IDs instead of guessing.
+- Server-side vague-first-request gate in the web route: one clarifying
+  question, no LLM/tool calls (skipped when a learned "usual" exists).
+- Web 429 handling now parses Google's `retryDelay` (up to 65s, 4
+  attempts) instead of failing after ~1-2s -- this was the root cause of
+  mid-run failures in run 1 (6/9).
+- >2000 gate leak fixed: two previews inside one turn no longer count as
+  extra confirmation; placing requires the first preview of the turn to
+  already be confirmation #3 (user confirmed across prior turns).

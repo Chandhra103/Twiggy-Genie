@@ -157,6 +157,24 @@ def add_to_cart(dish_id: str, qty: int = 1) -> CartOut:
 
 
 @mcp_server.tool()
+def update_cart_item(dish_id: str, qty: int) -> CartOut:
+    """Set a cart item's quantity (qty=0 removes it)."""
+    with _session() as db:
+        user = _require_user(db)
+        data = _domain(lambda: commerce.update_cart_item(db, user, dish_id, qty))
+    return CartOut(**data)
+
+
+@mcp_server.tool()
+def remove_from_cart(dish_id: str) -> CartOut:
+    """Remove a dish from the cart (e.g. before swapping in a replacement)."""
+    with _session() as db:
+        user = _require_user(db)
+        data = _domain(lambda: commerce.remove_cart_item(db, user, dish_id))
+    return CartOut(**data)
+
+
+@mcp_server.tool()
 def view_cart() -> CartOut:
     """View the user's current open cart and its server-computed total."""
     with _session() as db:

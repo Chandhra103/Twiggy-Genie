@@ -135,7 +135,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export async function fetchWithRetry(
   url: string,
   init: RequestInit,
-  maxAttempts = 3,
+  maxAttempts = 4,
 ): Promise<Response> {
   let lastError: unknown = null;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
@@ -143,10 +143,19 @@ export async function fetchWithRetry(
       const resp = await fetch(url, init);
       if (resp.status === 429 || resp.status === 503) {
         if (attempt < maxAttempts - 1) {
+          // Google error bodies carry a RetryInfo retryDelay ("32s");
+          // the Retry-After header is usually absent on this API.
+          const bodyText = await resp.text().catch(() => "");
+          const delayMatch = bodyText.match(/"retryDelay"\s*:\s*"([\d.]+)s"/);
           const retryAfter = Number(resp.headers.get("retry-after") || "");
-          const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 30000)
-            : Math.min(1000 * 2 ** attempt, 30000);
+          let waitMs: number;
+          if (delayMatch) {
+            waitMs = Math.min((parseFloat(delayMatch[1]) + 1) * 1000, 65000);
+          } else if (Number.isFinite(retryAfter) && retryAfter > 0) {
+            waitMs = Math.min(retryAfter * 1000, 65000);
+          } else {
+            waitMs = Math.min(2000 * 2 ** attempt, 65000);
+          }
           await sleep(waitMs);
           continue;
         }
