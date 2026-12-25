@@ -421,11 +421,14 @@ def preview_order(db: Session, user: User) -> dict:
 
     # Re-validate every dish against current data (prices may have changed
     # their snapshot relevance; diet/allergen rules are re-checked here).
+    min_prep = None
     for item in items:
         dish = db.get(Dish, item.dish_id)
         if dish is None:
             raise CommerceError(f"Dish {item.dish_id} no longer exists", status_code=404)
         _validate_dish_for_user(dish, user)
+        if dish.prep_minutes is not None:
+            min_prep = dish.prep_minutes if min_prep is None else min(min_prep, dish.prep_minutes)
 
     cart_view = _cart_dict(db, cart, user.id)
     total = cart_view["total"]
@@ -445,6 +448,14 @@ def preview_order(db: Session, user: User) -> dict:
     requires_extra = requires_extra_confirmation(total) and cart.confirmation_count < 2
     return {
         **cart_view,
+        "eta_minutes": eta_minutes(
+            prep_minutes=min_prep,
+            restaurant_lat=restaurant.lat,
+            restaurant_lng=restaurant.lng,
+            user_lat=user.lat,
+            user_lng=user.lng,
+            user_city=user.city,
+        ),
         "confirmation_id": confirmation_id,
         "confirmation_expires_at": expires_at.isoformat(),
         "expires_in_seconds": CONFIRMATION_TTL_SECONDS,

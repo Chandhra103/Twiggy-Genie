@@ -397,10 +397,14 @@ export async function POST(req: Request) {
         }
       }
       if (lastError) {
-        send({
-          type: "error",
-          message: `LLM provider error${lastError instanceof ProviderError ? ` (${lastError.providerId})` : ""}: ${lastError.message}`,
-        });
+        const status = lastError instanceof ProviderError ? lastError.status : undefined;
+        const friendly =
+          status === 429
+            ? "The AI service is busy right now (rate limit). Please wait a few seconds and try again."
+            : status && status >= 500
+              ? "The AI service is temporarily unavailable. Please try again in a moment."
+              : `Something went wrong talking to the AI service. Please try again.`;
+        send({ type: "error", message: friendly });
       }
     } catch (err: any) {
       send({ type: "error", message: `Agent error: ${err?.message || "unknown error"}` });

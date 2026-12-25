@@ -326,3 +326,22 @@ Code fixes made from failures found along the way:
 - >2000 gate leak fixed: two previews inside one turn no longer count as
   extra confirmation; placing requires the first preview of the turn to
   already be confirmation #3 (user confirmed across prior turns).
+
+## Extension Part 2 (follow-up) — UI fixes (PASS)
+Built:
+- Confirmation card in the chat UI: when a `preview_order` tool result
+  arrives, a "Place this order?" card shows items, total and ETA with
+  **Yes, place order** / **No** buttons (Yes sends "yes"; No sends an
+  explicit do-not-place message). Over-2000 previews note that tapping
+  Yes will ask for one more confirmation.
+- `preview_order` now returns `eta_minutes` (min prep + travel, shared
+  ETA logic) in REST and MCP outputs (`PreviewOut.eta_minutes`).
+- Tool trace (name/args/result) was already inline; cart panel now also
+  updates after `update_cart_item`/`remove_from_cart` cart events.
+- Friendly rate-limit errors: provider 429/5xx in the chat route now
+  renders "The AI service is busy right now (rate limit). Please wait a
+  few seconds and try again." instead of the raw provider payload.
+
+Tests: `pytest tests/test_part2_ui_followup.py tests/test_phase3.py -q`
+→ **16 passed** (card/trace/429 presence in UI source + preview ETA over
+HTTP). `npm run build` compiles; API/MCP/web restarted and healthy.

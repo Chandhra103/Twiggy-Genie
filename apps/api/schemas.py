@@ -170,6 +170,7 @@ class CartOut(BaseModel):
 
 
 class PreviewOut(CartOut):
+    eta_minutes: int | None = None
     confirmation_id: str
     confirmation_expires_at: str
     expires_in_seconds: int

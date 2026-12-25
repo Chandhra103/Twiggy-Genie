@@ -13,6 +13,14 @@ type TraceEntry = {
 type CartItem = { dish_id: string; name?: string; qty: number; unit_price: number; line_total: number };
 type Cart = { cart_id?: number | null; restaurant_id?: string | null; items?: CartItem[]; total?: number };
 type Order = { id: number; status: string; total: number; restaurant_id: string };
+type PendingPreview = {
+  items?: CartItem[];
+  total?: number;
+  eta_minutes?: number | null;
+  restaurant_id?: string | null;
+  requires_extra_confirmation?: boolean;
+  confirmation_count?: number;
+};
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -37,6 +45,7 @@ export default function Home() {
   const [trace, setTrace] = useState<TraceEntry[]>([]);
   const [cart, setCart] = useState<Cart | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
+  const [pendingPreview, setPendingPreview] = useState<PendingPreview | null>(null);
   const [busy, setBusy] = useState(false);
   const traceSeq = useRef(0);
   const streamingIdx = useRef<number | null>(null);
@@ -160,10 +169,14 @@ export default function Home() {
         return next;
       });
       if (ev.isError) streamingIdx.current = null;
+      if (ev.name === "preview_order" && !ev.isError && ev.result && typeof ev.result === "object") {
+        setPendingPreview(ev.result as PendingPreview);
+      }
     } else if (ev.type === "cart") {
       setCart(ev.cart);
     } else if (ev.type === "order") {
       setOrder(ev.order);
+      setPendingPreview(null);
       streamingIdx.current = null;
     } else if (ev.type === "error") {
       streamingIdx.current = null;
@@ -183,6 +196,7 @@ export default function Home() {
     }
     const history = [...messages.filter((m) => m.role !== "error"), { role: "user" as const, content }];
     setMessages(history);
+    setPendingPreview(null);
     setInput("");
     setBusy(true);
     streamingIdx.current = null;
@@ -290,6 +304,41 @@ export default function Home() {
               </button>
             ))}
           </div>
+          {pendingPreview && (
+            <div className="confirm-card">
+              <h3>Place this order?</h3>
+              {(pendingPreview.items || []).map((item) => (
+                <div key={item.dish_id} className="cart-item">
+                  <span>{item.name || item.dish_id} × {item.qty}</span>
+                  <span>₹{item.line_total}</span>
+                </div>
+              ))}
+              <div className="cart-total">
+                <span>Total</span>
+                <span>₹{pendingPreview.total ?? 0}</span>
+              </div>
+              {pendingPreview.eta_minutes != null && (
+                <p className="muted">Estimated delivery: ~{pendingPreview.eta_minutes} min</p>
+              )}
+              {pendingPreview.requires_extra_confirmation && (
+                <p className="muted">
+                  This order is over ₹2000 — tapping Yes will ask you to confirm once more.
+                </p>
+              )}
+              <div className="confirm-actions">
+                <button className="btn" disabled={busy} onClick={() => void send("yes")}>
+                  Yes, place order
+                </button>
+                <button
+                  className="btn secondary"
+                  disabled={busy}
+                  onClick={() => void send("No, please do not place this order")}
+                >
+                  No
+                </button>
+              </div>
+            </div>
+          )}
           <form className="composer" onSubmit={onSubmit}>
             <textarea
               rows={2}
