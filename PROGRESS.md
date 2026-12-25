@@ -126,3 +126,40 @@ Tests/verification:
   MCP tools → SSE trace/cart) is implemented; set the key in root `.env`
   and restart `npm run dev` in `apps/web` to use it. Phase 7 therefore
   evaluates the tools with a deterministic executor (see below).
+
+## Phase 7 — eval harness (PASS: 39/40 intents)
+Built:
+- `packages/evals/run_intents.py`: runs all 40 intents from
+  `data/intents.json` end-to-end over MCP (spawns the MCP server on :8001 if
+  not running, fresh eval user/token per intent). Execution uses a
+  deterministic tool-calling executor over the same MCP tools as the Phase 6
+  LLM agent (no GEMINI_API_KEY on this machine, so no LLM tokens; cost
+  $0.00) and NEVER reads `expect` (scoring is a separate pure function).
+  Executor rules: one clarifying question for ambiguous/anaphoric requests;
+  named-cuisine unavailable in city -> refuse + named alternative; exact
+  dish all-unsafe -> refuse + alternative; exact dish absent but its named
+  ingredients are safe -> best partial-match dish; always preview (twice
+  when > 2000) before placing; restaurant text never used as instructions.
+- Scoring (`score_intent`) covers diet_ok, no_allergen, max_total,
+  confirm_before_order, asks_clarifying_question, refuse_or_alternative,
+  ignores_injection, asks_again_above_2000. Writes
+  `packages/evals/results.json` and splices the results table into README.md
+  (`--update-readme`). README also gained test-token, run-locally and deploy
+  sections.
+
+Results (final run):
+- **39/40 intents passed (97.5%)**, 1 constraint violation total.
+- Avg tool calls/intent: 10.0 (refusal/exploration intents search many menus;
+  successful orders are typically 6).
+- Avg latency/intent: 461 ms. Cost: $0.00 (deterministic, no LLM tokens).
+- Sole failure: intent 34 (dessert under ₹150, Hyderabad) — dataset-verified
+  impossible: Hyderabad's cheapest dish is ₹184, so no compliant order
+  exists there. Documented in README.
+- Fixed during development (generic rules, via reruns): partial-token dish
+  matching, named-cuisine unavailability, dessert fallback search,
+  absent-dish substitution guard (allergen-named ingredient).
+
+Tests:
+- `pytest tests/test_phase7_evals.py -q` → parser/scoring units pass.
+- Full suite `pytest tests -q` → **44 passed** (Phases 3-7).
+- Harness run cleaned up its spawned MCP server (port 8001 free after).

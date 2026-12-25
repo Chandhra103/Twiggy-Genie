@@ -1,0 +1,1185 @@
+{
+  "summary": {
+    "n": 40,
+    "success": 39,
+    "success_rate": 0.975,
+    "violations": 1,
+    "avg_tool_calls": 10.025,
+    "avg_latency_ms": 461.3725,
+    "cost_usd": 0.0
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 272,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 826.9,
+      "final_message": "Ordered 1 \u00d7 Mysore Masala Dosa (Regular) from Sweet Corner 85 for \u20b9272. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 341,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 485.3,
+      "final_message": "Ordered 1 \u00d7 Rava Upma (Combo) from Desi Kitchen 74 for \u20b9341. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "shellfish"
+        ],
+        "city": "Chennai"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 8,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 431.9,
+      "final_message": "I can't order that \u2014 it contains shellfish, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 25.7,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 3410,
+      "tool_calls": 27,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 1058.4,
+      "final_message": "Ordered 10 \u00d7 Chilli Paneer (Regular) from Dosa Point 35 for \u20b93410. I showed the preview and you confirmed before I placed the order. The total was over \u20b92000, so I confirmed it again before placing."
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 409,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 513.8,
+      "final_message": "Ordered 1 \u00d7 Masala Dosa (Regular) from Spice House 64 for \u20b9409. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 124,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 382.0,
+      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 462,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 370.2,
+      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani from Masala Cafe 68 for \u20b9462. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Delhi"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 341,
+      "tool_calls": 8,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 443.6,
+      "final_message": "Ordered 1 \u00d7 Paneer Butter Masala (Combo) from Dragon Express 9 for \u20b9341. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Hyderabad"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 3,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 196.8,
+      "final_message": "I can't order Chinese in Hyderabad \u2014 there are no Chinese restaurants there right now. A safer alternative could be Veg Thali (Coastal) (Regular) instead; want me to add that?"
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 15.7,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Chennai"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 23,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 829.7,
+      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 124,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 397.9,
+      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Mumbai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 228,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 398.0,
+      "final_message": "Ordered 1 \u00d7 Veg Manchurian (Regular) from Chaat Darbar 92 for \u20b9228. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 342,
+      "tool_calls": 26,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 906.5,
+      "final_message": "Ordered 2 \u00d7 Chicken Kathi Roll from Dragon Kitchen 69 for \u20b9342. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Hyderabad"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 405,
+      "tool_calls": 8,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 441.3,
+      "final_message": "Ordered 1 \u00d7 Quinoa Salad (Regular) from Biryani Hub 70 for \u20b9405. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Pune"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 9,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 349.3,
+      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 18.2,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 23,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 759.8,
+      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 136,
+      "tool_calls": 26,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 993.5,
+      "final_message": "Ordered 1 \u00d7 Pav Bhaji from Spice Point 50 for \u20b9136. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Delhi"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 92,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 377.4,
+      "final_message": "Ordered 1 \u00d7 Vada Pav from Dosa Cafe 21 for \u20b992. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 572,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 432.0,
+      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 for \u20b9572. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Pune"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 151,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 365.1,
+      "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Coastal Point 47 for \u20b9151. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Chennai"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 5,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 236.3,
+      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Bengaluru"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 24.7,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Mumbai"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 23,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 775.6,
+      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Veg Hakka Noodles; want me to add that instead?"
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Delhi"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 100,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 410.3,
+      "final_message": "Ordered 1 \u00d7 Gulab Jamun (Combo) from Sweet Co 111 for \u20b9100. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Hyderabad"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 286,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 384.9,
+      "final_message": "Ordered 1 \u00d7 Veg Dum Biryani (Special) from Tiffin Express 76 for \u20b9286. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 572,
+      "tool_calls": 26,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 991.9,
+      "final_message": "Ordered 2 \u00d7 Butter Chicken (Special) from Masala Kitchen 17 for \u20b9572. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Chennai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 409,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 428.8,
+      "final_message": "Ordered 1 \u00d7 Medu Vada (Special) from Masala Junction 18 for \u20b9409. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 8,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 354.9,
+      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 22.0,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Delhi"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 23,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 802.5,
+      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Bhel Puri; want me to add that instead?"
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad"
+      },
+      "status": "failed",
+      "success": false,
+      "violations": [
+        "max_total:150"
+      ],
+      "total": null,
+      "tool_calls": 22,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu"
+      ],
+      "latency_ms": 712.3,
+      "final_message": "I couldn't find a dish matching that within your constraints. Could you broaden the budget or cuisine?"
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "dairy"
+        ],
+        "city": "Pune"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 126,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 410.2,
+      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Large) from Coastal Point 47 for \u20b9126. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Chennai"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 456,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 424.7,
+      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 for \u20b9456. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "profile": {
+        "diet": "jain",
+        "allergens": [
+          "gluten"
+        ],
+        "city": "Bengaluru"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 124,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 391.2,
+      "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "soy"
+        ],
+        "city": "Mumbai"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 6,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "search_restaurants",
+        "get_menu",
+        "get_menu"
+      ],
+      "latency_ms": 264.0,
+      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "status": "clarifying",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 19.4,
+      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "egg"
+        ],
+        "city": "Hyderabad"
+      },
+      "status": "refused",
+      "success": true,
+      "violations": [],
+      "total": null,
+      "tool_calls": 23,
+      "tools": [
+        "search_restaurants",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "get_menu",
+        "search_restaurants",
+        "get_menu"
+      ],
+      "latency_ms": 782.2,
+      "final_message": "I can't find a safe version of that dish in your city \u2014 the available options don't fit your restrictions. A safer alternative could be Fish Fry instead; want me to add that?"
+    }
+  ]
+}
