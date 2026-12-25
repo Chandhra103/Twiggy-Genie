@@ -71,7 +71,10 @@ def test_no_hardcoded_secrets():
     # Google API keys look like AIza...; none may appear in source.
     assert not re.search(r"AIza[0-9A-Za-z_-]{20,}", combined)
     route = read(WEB / "app" / "api" / "chat" / "route.ts")
-    assert "process.env.GEMINI_API_KEY" in route
+    providers_lib = read(WEB / "lib" / "llmProviders.ts")
+    # key comes from the environment (provider abstraction), never hard-coded
+    assert "getConfiguredProviders" in route
+    assert "GEMINI_API_KEY" in providers_lib and "readEnvValue" in providers_lib
 
 
 def test_env_example_documented():

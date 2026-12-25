@@ -163,3 +163,34 @@ Tests:
 - `pytest tests/test_phase7_evals.py -q` → parser/scoring units pass.
 - Full suite `pytest tests -q` → **44 passed** (Phases 3-7).
 - Harness run cleaned up its spawned MCP server (port 8001 free after).
+
+## Extension Part 1 — configurable LLM provider (PASS)
+Built:
+- `apps/web/lib/llmProviders.ts`: provider chosen by `LLM_PROVIDER`
+  (gemini|groq|openrouter, preferred first) + `LLM_MODEL` override +
+  per-provider key (`GEMINI_API_KEY`/`GROQ_API_KEY`/`OPENROUTER_API_KEY`),
+  read from process env or repo-root `.env` (never logged/returned).
+  Defaults: gemini-2.5-flash, llama-3.3-70b-versatile, openai/gpt-4o-mini.
+  `fetchWithRetry` retries 429/503 with exponential backoff (honours
+  `Retry-After`, capped 5s); `ProviderError` carries the failing provider.
+- Chat route rewritten to OpenAI-compatible chat-completions + tool
+  calling for all providers (MCP tools unchanged, confirmation gates
+  unchanged). Automatic fallback to the next configured provider, but
+  only when no tool has executed yet (avoids duplicate orders).
+- `GET /api/llm/health` → `{status, configured, active_provider, model,
+  providers[{id,configured,model}], fallback_order}` (key-free).
+- Python mirror `packages/evals/llm_provider.py` (same selection order,
+  `chat_completion` with 429 retry/backoff, key-free `describe_providers`)
+  for the Part 4 real-LLM eval mode.
+- `.env.example` lists every variable; secrets are empty placeholders.
+- Phase 6 static test updated to the provider-module location.
+
+Tests/verification:
+- `pytest tests/test_part1_llm_provider.py tests/test_phase6_web.py -q`
+  → **13 passed** (selection order, model override, no configured
+  providers, key never in describe output, no hard-coded key patterns).
+- `npm run build` compiles, including new `/api/llm/health` route.
+- Live prod server with a fake `GROQ_API_KEY` + `LLM_PROVIDER=groq`:
+  health returned `active_provider:"groq"`, model
+  `llama-3.3-70b-versatile`, `fallback_order:["groq"]`, and the fake key
+  string did **not** appear in the response.
