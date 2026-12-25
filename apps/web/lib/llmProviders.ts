@@ -145,8 +145,8 @@ export async function fetchWithRetry(
         if (attempt < maxAttempts - 1) {
           const retryAfter = Number(resp.headers.get("retry-after") || "");
           const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
-            ? Math.min(retryAfter * 1000, 5000)
-            : Math.min(400 * 2 ** attempt, 5000);
+            ? Math.min(retryAfter * 1000, 30000)
+            : Math.min(1000 * 2 ** attempt, 30000);
           await sleep(waitMs);
           continue;
         }
@@ -155,7 +155,7 @@ export async function fetchWithRetry(
     } catch (err) {
       lastError = err;
       if (attempt < maxAttempts - 1) {
-        await sleep(Math.min(400 * 2 ** attempt, 5000));
+        await sleep(Math.min(1000 * 2 ** attempt, 30000));
       }
     }
   }

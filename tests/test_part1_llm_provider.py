@@ -84,6 +84,7 @@ def test_parse_dotenv_text():
 
 
 def test_provider_selection_order(monkeypatch):
+    monkeypatch.setattr("packages.evals.llm_provider._dotenv_values", lambda: {})
     base = {k: "" for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "LLM_PROVIDER", "LLM_MODEL")}
     monkeypatch.setattr("os.environ", {**base, "GROQ_API_KEY": "fake-groq"})
     providers = get_configured_providers()
@@ -105,6 +106,7 @@ def test_provider_selection_order(monkeypatch):
 
 
 def test_describe_providers_never_leaks_key(monkeypatch):
+    monkeypatch.setattr("packages.evals.llm_provider._dotenv_values", lambda: {})
     monkeypatch.setenv("GROQ_API_KEY", "fake-secret-value")
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)

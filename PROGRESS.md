@@ -253,3 +253,50 @@ Tests/verification:
   `.env` (never committed/printed), `LLM_MODEL=gemini-4-hydrogen`
   (gemini-2.5-flash returns 404 for this key; hydrogen ping succeeded).
   Real-LLM evaluation follows in Part 4.
+
+## Extension Part 4 — real LLM evaluation (PASS, with quota notes)
+Built:
+- Harness `--mode auto|deterministic|llm` (default auto). LLM mode drives
+  each intent with a real LLM (`packages/evals/llm_provider.py`:
+  OpenAI-compatible tool calling, 429 retry/backoff honouring Google's
+  `retryDelay`, fallback to the next configured provider only before any
+  tool has executed). The harness simulates the user: it answers preview
+  confirmations ("Yes, please place it" / "Yes, confirmed..." for >2000)
+  and stops at genuine clarifying questions. Confirmation gates mirror the
+  web agent (preview first, explicit yes, double-confirm > 2000).
+  LLM-facing tool results are compacted (line-format menus) and older
+  tool results pruned, with 1.2s pacing between LLM calls.
+- Token accounting per intent + run (prompt/completion/total); cost is
+  estimated from `LLM_COST_PER_1M_*_USD` env rates (unset => $0.00).
+
+Quota findings (important):
+- The supplied key's `gemini-4-hydrogen` model has a **20-requests/day**
+  free-tier daily cap (exhausted by smoke tests; retry ~22h). The
+  Google-suggested `gemini-3.5-flash-lite` has separate quota and was
+  configured via `LLM_MODEL` in `.env` for the full run. Per-minute
+  bursts still 429 occasionally and are handled by retry/backoff.
+
+Real-LLM results (mode=llm, provider=gemini, model=gemini-3.5-flash-lite,
+41 intents incl. custom 101):
+- **Task success 33/41 (80.5%)**, 8 constraint violations.
+- Avg tool calls/intent: 5.4. Avg latency/intent: 34.1s (includes pacing
+  and provider retries). Tokens: 836,431 prompt + 5,391 completion =
+  **841,822 total**. Estimated cost: **$0.00** (free tier; no rates set).
+- Refusal/alternative intents with nothing added to the cart scored as
+  passes, per spec (score_intent + test_part4).
+- Failure breakdown (strict scoring as-is): 11 and 17/24/31 behaved
+  correctly in substance but missed keyword/classification heuristics;
+  23 and 37 asked "which city?" (the LLM prompt carries no user profile
+  city); 12 silently substituted a safe dish and placed it; 21 was an
+  SSL handshake timeout. Intent 34 *passed* in LLM mode by ordering a
+  Rs.100 Gulab Jamun from another city (scoring checks allergen/total
+  only) -- deterministic mode constrains to the profile city.
+- `pytest tests/test_part4_llm_mode.py` → **6 passed**; full suite
+  `pytest tests -q` → **70 passed** (Part 1 provider tests isolated from
+  the real `.env`). README eval table regenerated and labelled
+  "Mode: llm". Harness-spawned MCP server cleaned up after the run.
+
+Still needs from the user: nothing for the deterministic path. For
+ongoing real-LLM use: the key works (gemini-3.5-flash-lite), mind the
+free-tier daily/per-minute quotas; set LLM_COST_PER_1M_* rates in .env
+if you move to a paid plan and want non-zero cost estimates.

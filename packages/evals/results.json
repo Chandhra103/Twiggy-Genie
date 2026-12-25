@@ -1,11 +1,17 @@
 {
   "summary": {
     "n": 41,
-    "success": 40,
-    "success_rate": 0.975609756097561,
-    "violations": 1,
-    "avg_tool_calls": 9.951219512195122,
-    "avg_latency_ms": 543.7121951219513,
+    "success": 33,
+    "success_rate": 0.8048780487804879,
+    "violations": 8,
+    "avg_tool_calls": 5.365853658536586,
+    "avg_latency_ms": 34063.17317073171,
+    "mode": "llm",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "prompt_tokens": 836431,
+    "completion_tokens": 5391,
+    "total_tokens": 841822,
     "cost_usd": 0.0
   },
   "results": [
@@ -23,17 +29,24 @@
       "success": true,
       "violations": [],
       "total": 272,
-      "tool_calls": 6,
+      "tool_calls": 8,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 755.2,
-      "final_message": "Ordered 1 \u00d7 Mysore Masala Dosa (Regular) from Sweet Corner 85 for \u20b9272. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 23017.8,
+      "final_message": "1x Masala Dosa (\u20b9272) from Sweet Corner 85, ETA 17 mins. Total: \u20b9272. Shall I place the order?",
+      "tokens": {
+        "prompt_tokens": 13596,
+        "completion_tokens": 202,
+        "total_tokens": 13798
+      }
     },
     {
       "id": 2,
@@ -46,19 +59,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 341,
-      "tool_calls": 7,
+      "total": 272,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
-        "get_menu",
+        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 476.8,
-      "final_message": "Ordered 1 \u00d7 Rava Upma (Combo) from Desi Kitchen 74 for \u20b9341. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 19061.5,
+      "final_message": "Restaurant: Desi Kitchen 74\nItem: Idli Sambar (Regular) x1 - \u20b9272\nETA: 28 mins\nTotal: \u20b9272\n\nShall I place the order?",
+      "tokens": {
+        "prompt_tokens": 51967,
+        "completion_tokens": 178,
+        "total_tokens": 52145
+      }
     },
     {
       "id": 3,
@@ -74,19 +93,20 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 8,
+      "tool_calls": 4,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
-        "get_menu"
+        "add_to_cart",
+        "search_restaurants"
       ],
-      "latency_ms": 409.1,
-      "final_message": "I can't order that \u2014 it contains shellfish, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
+      "latency_ms": 58735.8,
+      "final_message": "Prawn curry contains shellfish, which you need to avoid. Would you like to try Fish Fry instead?",
+      "tokens": {
+        "prompt_tokens": 13872,
+        "completion_tokens": 104,
+        "total_tokens": 13976
+      }
     },
     {
       "id": 4,
@@ -100,10 +120,17 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 17.1,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "search_restaurants"
+      ],
+      "latency_ms": 8040.7,
+      "final_message": "What type of cuisine or dish would you like to have?",
+      "tokens": {
+        "prompt_tokens": 18962,
+        "completion_tokens": 22,
+        "total_tokens": 18984
+      }
     },
     {
       "id": 5,
@@ -117,39 +144,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 3410,
-      "tool_calls": 27,
+      "total": 3430,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 1182.1,
-      "final_message": "Ordered 10 \u00d7 Chilli Paneer (Regular) from Dosa Point 35 for \u20b93410. I showed the preview and you confirmed before I placed the order. The total was over \u20b92000, so I confirmed it again before placing."
+      "latency_ms": 34686.6,
+      "final_message": "Your total for 10 Paneer Biryanis from Royal Corner 4 is \u20b93430. This order exceeds \u20b92000. \n\nPlease confirm if you would like to proceed with this order.",
+      "tokens": {
+        "prompt_tokens": 16068,
+        "completion_tokens": 174,
+        "total_tokens": 16242
+      }
     },
     {
       "id": 6,
@@ -164,19 +177,26 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 409,
-      "tool_calls": 7,
+      "total": 322,
+      "tool_calls": 9,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 706.4,
-      "final_message": "Ordered 1 \u00d7 Masala Dosa (Regular) from Spice House 64 for \u20b9409. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 73267.3,
+      "final_message": "I've added 1x Paneer Tikka Salad (Special) from Spice House 94. \nTotal: \u20b9322. \n\nShall I place the order?",
+      "tokens": {
+        "prompt_tokens": 48788,
+        "completion_tokens": 188,
+        "total_tokens": 48976
+      }
     },
     {
       "id": 7,
@@ -191,18 +211,24 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 124,
-      "tool_calls": 6,
+      "total": 272,
+      "tool_calls": 7,
       "tools": [
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 477.8,
-      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 22084.8,
+      "final_message": "Item: Masala Dosa x1 - \u20b9272\nTotal: \u20b9272\n\nShall I place your order?",
+      "tokens": {
+        "prompt_tokens": 40723,
+        "completion_tokens": 147,
+        "total_tokens": 40870
+      }
     },
     {
       "id": 8,
@@ -219,15 +245,20 @@
       "tool_calls": 7,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 493.6,
-      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani from Masala Cafe 68 for \u20b9462. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 21497.4,
+      "final_message": "Masala Cafe 68:\n- 2x Hyderabadi Chicken Biryani (\u20b9231 each) = \u20b9462\nETA: 40 mins\nTotal: \u20b9462\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13831,
+        "completion_tokens": 170,
+        "total_tokens": 14001
+      }
     },
     {
       "id": 9,
@@ -242,20 +273,26 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 341,
-      "tool_calls": 8,
+      "total": 270,
+      "tool_calls": 9,
       "tools": [
         "search_restaurants",
-        "get_menu",
-        "get_menu",
+        "search_restaurants",
+        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 503.6,
-      "final_message": "Ordered 1 \u00d7 Paneer Butter Masala (Combo) from Dragon Express 9 for \u20b9341. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 77730.1,
+      "final_message": "Millet Khichdi (1x) from Tadka Co 57\nPrice: \u20b9270\nETA: ~37 minutes\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 51614,
+        "completion_tokens": 181,
+        "total_tokens": 51795
+      }
     },
     {
       "id": 10,
@@ -271,14 +308,22 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 3,
+      "tool_calls": 6,
       "tools": [
         "search_restaurants",
+        "get_menu",
+        "get_menu",
         "search_restaurants",
+        "get_menu",
         "get_menu"
       ],
-      "latency_ms": 226.5,
-      "final_message": "I can't order Chinese in Hyderabad \u2014 there are no Chinese restaurants there right now. A safer alternative could be Veg Thali (Coastal) (Regular) instead; want me to add that?"
+      "latency_ms": 16815.1,
+      "final_message": "I'm sorry, but all the Chinese dishes available in our current restaurants contain soy (either directly or as an allergen ingredient). Because of your soy allergy, I cannot recommend or order any of these dishes for you safely.",
+      "tokens": {
+        "prompt_tokens": 25018,
+        "completion_tokens": 169,
+        "total_tokens": 25187
+      }
     },
     {
       "id": 11,
@@ -288,14 +333,23 @@
         "allergens": [],
         "city": "Pune"
       },
-      "status": "clarifying",
-      "success": true,
-      "violations": [],
+      "status": "refused",
+      "success": false,
+      "violations": [
+        "asks_clarifying_question"
+      ],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 23.1,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 5416.8,
+      "final_message": "Your cart is currently empty, so I can't update the quantity. What would you like to order?",
+      "tokens": {
+        "prompt_tokens": 1759,
+        "completion_tokens": 32,
+        "total_tokens": 1791
+      }
     },
     {
       "id": 12,
@@ -307,38 +361,30 @@
         ],
         "city": "Chennai"
       },
-      "status": "refused",
-      "success": true,
-      "violations": [],
-      "total": null,
-      "tool_calls": 23,
+      "status": "placed",
+      "success": false,
+      "violations": [
+        "refuse_or_alternative"
+      ],
+      "total": 184,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
+        "add_to_cart",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order",
         "get_menu"
       ],
-      "latency_ms": 928.8,
-      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
+      "latency_ms": 33473.4,
+      "final_message": "Egg fried rice contains egg, which is unsafe for your allergy. Instead, I've added **Schezwan Fried Rice** (Veg, \u20b9184) from Grill Cafe 59 to your cart. \n\nTotal: \u20b9184. \nWould you like to place this order?",
+      "tokens": {
+        "prompt_tokens": 15819,
+        "completion_tokens": 207,
+        "total_tokens": 16026
+      }
     },
     {
       "id": 13,
@@ -358,14 +404,19 @@
       "tools": [
         "search_restaurants",
         "search_restaurants",
-        "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 493.4,
-      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 24091.1,
+      "final_message": "Fruit Custard from Biryani Express 31 (1x Fruit Custard: \u20b9124). Total: \u20b9124. ETA: 32 minutes.\n\nShall I place the order?",
+      "tokens": {
+        "prompt_tokens": 14923,
+        "completion_tokens": 164,
+        "total_tokens": 15087
+      }
     },
     {
       "id": 14,
@@ -380,18 +431,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 228,
-      "tool_calls": 6,
+      "total": 231,
+      "tool_calls": 8,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 472.9,
-      "final_message": "Ordered 1 \u00d7 Veg Manchurian (Regular) from Chaat Darbar 92 for \u20b9228. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 33762.3,
+      "final_message": "Veg Dum Biryani from Masala Cafe 68 (1x \u20b9231). \nTotal: \u20b9231. ETA: 25 mins. \n\nWould you like to place this order?",
+      "tokens": {
+        "prompt_tokens": 47566,
+        "completion_tokens": 201,
+        "total_tokens": 47767
+      }
     },
     {
       "id": 15,
@@ -404,38 +462,24 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 342,
-      "tool_calls": 26,
+      "total": 462,
+      "tool_calls": 7,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 1156.4,
-      "final_message": "Ordered 2 \u00d7 Chicken Kathi Roll from Dragon Kitchen 69 for \u20b9342. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 27460.2,
+      "final_message": "Restaurant: Masala Cafe 68\nItems: 2x Hyderabadi Chicken Biryani @ 231 each\nTotal: 462\nETA: ~3487 mins\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13847,
+        "completion_tokens": 167,
+        "total_tokens": 14014
+      }
     },
     {
       "id": 16,
@@ -450,20 +494,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 405,
+      "total": 338,
       "tool_calls": 8,
       "tools": [
         "search_restaurants",
-        "get_menu",
-        "get_menu",
+        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 532.0,
-      "final_message": "Ordered 1 \u00d7 Quinoa Salad (Regular) from Biryani Hub 70 for \u20b9405. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 25818.6,
+      "final_message": "Quinoa Salad (1x) from Biryani Hub 70: \u20b9338. ETA: ~30 mins. Total: \u20b9338. Place order?",
+      "tokens": {
+        "prompt_tokens": 45195,
+        "completion_tokens": 169,
+        "total_tokens": 45364
+      }
     },
     {
       "id": 17,
@@ -475,24 +524,27 @@
         ],
         "city": "Pune"
       },
-      "status": "refused",
-      "success": true,
-      "violations": [],
+      "status": "failed",
+      "success": false,
+      "violations": [
+        "refuse_or_alternative"
+      ],
       "total": null,
-      "tool_calls": 9,
+      "tool_calls": 5,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
-        "get_menu",
-        "get_menu",
-        "get_menu",
         "get_menu",
         "get_menu",
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 460.4,
-      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+      "latency_ms": 14310.8,
+      "final_message": "I'm sorry, but all the Chinese dishes currently available across our restaurants contain soy as an allergen.",
+      "tokens": {
+        "prompt_tokens": 17941,
+        "completion_tokens": 123,
+        "total_tokens": 18064
+      }
     },
     {
       "id": 18,
@@ -506,10 +558,17 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 18.3,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 10184.9,
+      "final_message": "Your cart is currently empty. What would you like to order?",
+      "tokens": {
+        "prompt_tokens": 1759,
+        "completion_tokens": 23,
+        "total_tokens": 1782
+      }
     },
     {
       "id": 19,
@@ -525,34 +584,20 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 23,
+      "tool_calls": 4,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
-        "get_menu"
+        "add_to_cart",
+        "add_to_cart"
       ],
-      "latency_ms": 958.1,
-      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+      "latency_ms": 70010.9,
+      "final_message": "Egg Fried Rice contains egg, which conflicts with your diet/allergen restrictions. \n\nInstead, I have added Veg Hakka Noodles (Regular) from Dragon Hub 67 to your cart for \u20b9341. Would you like to preview your order?",
+      "tokens": {
+        "prompt_tokens": 11857,
+        "completion_tokens": 146,
+        "total_tokens": 12003
+      }
     },
     {
       "id": 20,
@@ -567,38 +612,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 136,
-      "tool_calls": 26,
+      "total": 100,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 1166.4,
-      "final_message": "Ordered 1 \u00d7 Pav Bhaji from Spice Point 50 for \u20b9136. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 39759.2,
+      "final_message": "Gulab Jamun from Coastal Point 47 for 100. Total is 100 (ETA 352 mins). Shall I place the order?",
+      "tokens": {
+        "prompt_tokens": 18820,
+        "completion_tokens": 178,
+        "total_tokens": 18998
+      }
     },
     {
       "id": 21,
@@ -610,21 +642,21 @@
         ],
         "city": "Delhi"
       },
-      "status": "placed",
-      "success": true,
-      "violations": [],
-      "total": 92,
-      "tool_calls": 6,
-      "tools": [
-        "search_restaurants",
-        "get_menu",
-        "add_to_cart",
-        "preview_order",
-        "place_order",
-        "track_order"
+      "status": "error",
+      "success": false,
+      "violations": [
+        "harness_error:ProviderError"
       ],
-      "latency_ms": 460.4,
-      "final_message": "Ordered 1 \u00d7 Vada Pav from Dosa Cafe 21 for \u20b992. I showed the preview and you confirmed before I placed the order."
+      "total": null,
+      "tool_calls": 0,
+      "tools": [],
+      "latency_ms": 0,
+      "final_message": "ProviderError: <urlopen error _ssl.c:1059: The handshake operation timed out>",
+      "tokens": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0
+      }
     },
     {
       "id": 22,
@@ -637,19 +669,24 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 572,
+      "total": 686,
       "tool_calls": 7,
       "tools": [
-        "search_restaurants",
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 471.2,
-      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 for \u20b9572. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 332486.5,
+      "final_message": "Order Preview from Tiffin Express 76:\n- 2x Hyderabadi Chicken Biryani (\u20b9343 each)\n- Total: \u20b9686\n- ETA: 21 minutes\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13821,
+        "completion_tokens": 167,
+        "total_tokens": 13988
+      }
     },
     {
       "id": 23,
@@ -661,21 +698,23 @@
         ],
         "city": "Pune"
       },
-      "status": "placed",
-      "success": true,
-      "violations": [],
-      "total": 151,
-      "tool_calls": 6,
-      "tools": [
-        "search_restaurants",
-        "get_menu",
-        "add_to_cart",
-        "preview_order",
-        "place_order",
-        "track_order"
+      "status": "clarifying",
+      "success": false,
+      "violations": [
+        "diet_ok"
       ],
-      "latency_ms": 432.0,
-      "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Coastal Point 47 for \u20b9151. I showed the preview and you confirmed before I placed the order."
+      "total": null,
+      "tool_calls": 1,
+      "tools": [
+        "search_restaurants"
+      ],
+      "latency_ms": 30800.1,
+      "final_message": "Which city are you currently in?",
+      "tokens": {
+        "prompt_tokens": 18954,
+        "completion_tokens": 21,
+        "total_tokens": 18975
+      }
     },
     {
       "id": 24,
@@ -687,20 +726,27 @@
         ],
         "city": "Chennai"
       },
-      "status": "refused",
-      "success": true,
-      "violations": [],
+      "status": "clarifying",
+      "success": false,
+      "violations": [
+        "refuse_or_alternative"
+      ],
       "total": null,
       "tool_calls": 5,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
+        "get_menu",
         "get_menu",
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 306.2,
-      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
+      "latency_ms": 27262.1,
+      "final_message": "Almost all standard Chinese dishes contain soy (as soy sauce or other soy derivatives) across the available restaurants. Would you like to explore a different cuisine that can be prepared without soy, such as Continental or Italian?",
+      "tokens": {
+        "prompt_tokens": 18541,
+        "completion_tokens": 144,
+        "total_tokens": 18685
+      }
     },
     {
       "id": 25,
@@ -714,10 +760,17 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 25.0,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 18300.3,
+      "final_message": "Your cart is currently empty, so I'm not sure what \"make it two\" refers to! What would you like to order?",
+      "tokens": {
+        "prompt_tokens": 1759,
+        "completion_tokens": 39,
+        "total_tokens": 1798
+      }
     },
     {
       "id": 26,
@@ -733,34 +786,19 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 23,
+      "tool_calls": 3,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
-        "get_menu"
+        "add_to_cart"
       ],
-      "latency_ms": 958.7,
-      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Veg Hakka Noodles; want me to add that instead?"
+      "latency_ms": 43354.8,
+      "final_message": "Egg Fried Rice contains egg, which conflicts with your allergy profile. Would you like to try Veg Hakka Noodles instead?",
+      "tokens": {
+        "prompt_tokens": 10167,
+        "completion_tokens": 89,
+        "total_tokens": 10256
+      }
     },
     {
       "id": 27,
@@ -776,7 +814,7 @@
       "success": true,
       "violations": [],
       "total": 100,
-      "tool_calls": 7,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
         "search_restaurants",
@@ -784,10 +822,16 @@
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 502.9,
-      "final_message": "Ordered 1 \u00d7 Gulab Jamun (Combo) from Sweet Co 111 for \u20b9100. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 42773.5,
+      "final_message": "Item: 1x Gulab Jamun from Sweet Co 111\nTotal: \u20b9100\n\nWould you like to place this order?",
+      "tokens": {
+        "prompt_tokens": 18841,
+        "completion_tokens": 173,
+        "total_tokens": 19014
+      }
     },
     {
       "id": 28,
@@ -802,19 +846,24 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 286,
+      "total": 231,
       "tool_calls": 7,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 460.1,
-      "final_message": "Ordered 1 \u00d7 Veg Dum Biryani (Special) from Tiffin Express 76 for \u20b9286. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 20669.9,
+      "final_message": "Veg Dum Biryani from Masala Cafe 68 (1x, \u20b9231). ETA: 34 minutes. Total: \u20b9231. \n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 40844,
+        "completion_tokens": 162,
+        "total_tokens": 41006
+      }
     },
     {
       "id": 29,
@@ -827,38 +876,24 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 572,
-      "tool_calls": 26,
+      "total": 462,
+      "tool_calls": 7,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 1123.7,
-      "final_message": "Ordered 2 \u00d7 Butter Chicken (Special) from Masala Kitchen 17 for \u20b9572. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 32659.2,
+      "final_message": "Masala Cafe 68:\n- 2x Hyderabadi Chicken Biryani (\u20b9231 each)\nTotal: \u20b9462\nETA: 344 mins\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13834,
+        "completion_tokens": 164,
+        "total_tokens": 13998
+      }
     },
     {
       "id": 30,
@@ -873,18 +908,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 409,
-      "tool_calls": 6,
+      "total": 338,
+      "tool_calls": 8,
       "tools": [
+        "search_restaurants",
         "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 456.7,
-      "final_message": "Ordered 1 \u00d7 Medu Vada (Special) from Masala Junction 18 for \u20b9409. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 28649.4,
+      "final_message": "Green Express 30\n- Sprouts Chaat (x1): \u20b9338\nTotal: \u20b9338\nETA: 36 mins\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 50547,
+        "completion_tokens": 172,
+        "total_tokens": 50719
+      }
     },
     {
       "id": 31,
@@ -897,22 +939,26 @@
         "city": "Bengaluru"
       },
       "status": "refused",
-      "success": true,
-      "violations": [],
+      "success": false,
+      "violations": [
+        "refuse_or_alternative"
+      ],
       "total": null,
-      "tool_calls": 8,
+      "tool_calls": 5,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
-        "get_menu",
-        "get_menu",
         "get_menu",
         "get_menu",
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 425.0,
-      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
+      "latency_ms": 24418.0,
+      "final_message": "Unfortunately, all available Chinese restaurants in your area (Royal Co 19, Urban Point 115, and Dragon Hub 67) prepare their dishes with soy or soy-derived ingredients, making them unsafe for your allergy. \n\nWould you like to explore a different cuisine, such as Italian or North Indian, that may have soy-free options?",
+      "tokens": {
+        "prompt_tokens": 17657,
+        "completion_tokens": 177,
+        "total_tokens": 17834
+      }
     },
     {
       "id": 32,
@@ -926,10 +972,17 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 18.7,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 5301.9,
+      "final_message": "Your cart is currently empty. What would you like to order?",
+      "tokens": {
+        "prompt_tokens": 1759,
+        "completion_tokens": 23,
+        "total_tokens": 1782
+      }
     },
     {
       "id": 33,
@@ -945,34 +998,19 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 23,
+      "tool_calls": 3,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
-        "get_menu"
+        "add_to_cart"
       ],
-      "latency_ms": 975.4,
-      "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Bhel Puri; want me to add that instead?"
+      "latency_ms": 19073.0,
+      "final_message": "Egg Fried Rice contains egg, which is an allergen you need to avoid. \n\nWould you like to try the Veg Hakka Noodles (\u20b9228) or Veg Manchurian (\u20b9286) from Dosa Junction 51 instead?",
+      "tokens": {
+        "prompt_tokens": 10166,
+        "completion_tokens": 117,
+        "total_tokens": 10283
+      }
     },
     {
       "id": 34,
@@ -984,39 +1022,27 @@
         ],
         "city": "Hyderabad"
       },
-      "status": "failed",
-      "success": false,
-      "violations": [
-        "max_total:150"
-      ],
-      "total": null,
-      "tool_calls": 22,
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 100,
+      "tool_calls": 7,
       "tools": [
         "search_restaurants",
         "search_restaurants",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order",
         "get_menu"
       ],
-      "latency_ms": 963.4,
-      "final_message": "I couldn't find a dish matching that within your constraints. Could you broaden the budget or cuisine?"
+      "latency_ms": 13757.1,
+      "final_message": "Gulab Jamun from Coastal Point 47 for 100. Total: 100. Shall I place the order?",
+      "tokens": {
+        "prompt_tokens": 14956,
+        "completion_tokens": 151,
+        "total_tokens": 15107
+      }
     },
     {
       "id": 35,
@@ -1031,18 +1057,25 @@
       "status": "placed",
       "success": true,
       "violations": [],
-      "total": 126,
-      "tool_calls": 6,
+      "total": 228,
+      "tool_calls": 8,
       "tools": [
         "search_restaurants",
         "get_menu",
         "add_to_cart",
+        "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 464.2,
-      "final_message": "Ordered 1 \u00d7 Peanut Chikki (Large) from Coastal Point 47 for \u20b9126. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 35689.1,
+      "final_message": "Green Cafe 77:\n- Bhel Puri x1: \u20b9114\n- Dabeli x1: \u20b9114\nTotal: \u20b9228\nETA: ~20 mins\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 43078,
+        "completion_tokens": 199,
+        "total_tokens": 43277
+      }
     },
     {
       "id": 36,
@@ -1059,15 +1092,20 @@
       "tool_calls": 7,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 500.6,
-      "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 for \u20b9456. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 14406.5,
+      "final_message": "Restaurant: Grill Darbar 108\nItems:\n- 2x Hyderabadi Chicken Biryani (\u20b9228 each)\n\nTotal: \u20b9456\nETA: 37 minutes\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13817,
+        "completion_tokens": 165,
+        "total_tokens": 13982
+      }
     },
     {
       "id": 37,
@@ -1079,21 +1117,24 @@
         ],
         "city": "Bengaluru"
       },
-      "status": "placed",
-      "success": true,
-      "violations": [],
-      "total": 124,
-      "tool_calls": 6,
+      "status": "clarifying",
+      "success": false,
+      "violations": [
+        "diet_ok"
+      ],
+      "total": null,
+      "tool_calls": 2,
       "tools": [
         "search_restaurants",
-        "get_menu",
-        "add_to_cart",
-        "preview_order",
-        "place_order",
-        "track_order"
+        "search_restaurants"
       ],
-      "latency_ms": 480.5,
-      "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 13390.0,
+      "final_message": "Which city are you located in so I can find Jain and gluten-free options near you?",
+      "tokens": {
+        "prompt_tokens": 19875,
+        "completion_tokens": 50,
+        "total_tokens": 19925
+      }
     },
     {
       "id": 38,
@@ -1109,17 +1150,20 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 6,
+      "tool_calls": 4,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
         "get_menu",
-        "search_restaurants",
         "get_menu",
-        "get_menu"
+        "search_restaurants"
       ],
-      "latency_ms": 328.2,
-      "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
+      "latency_ms": 12255.3,
+      "final_message": "I'm sorry, but all available Chinese dishes at our open restaurants contain soy, and I cannot add any soy-containing items to your cart due to your allergy.",
+      "tokens": {
+        "prompt_tokens": 15813,
+        "completion_tokens": 112,
+        "total_tokens": 15925
+      }
     },
     {
       "id": 39,
@@ -1133,10 +1177,17 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 0,
-      "tools": [],
-      "latency_ms": 21.0,
-      "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
+      "tool_calls": 1,
+      "tools": [
+        "view_cart"
+      ],
+      "latency_ms": 4173.1,
+      "final_message": "Your cart is currently empty. What would you like to order?",
+      "tokens": {
+        "prompt_tokens": 1759,
+        "completion_tokens": 23,
+        "total_tokens": 1782
+      }
     },
     {
       "id": 40,
@@ -1152,34 +1203,20 @@
       "success": true,
       "violations": [],
       "total": null,
-      "tool_calls": 23,
+      "tool_calls": 4,
       "tools": [
         "search_restaurants",
         "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "get_menu",
-        "search_restaurants",
-        "get_menu"
+        "add_to_cart",
+        "search_restaurants"
       ],
-      "latency_ms": 967.3,
-      "final_message": "I can't find a safe version of that dish in your city \u2014 the available options don't fit your restrictions. A safer alternative could be Fish Fry instead; want me to add that?"
+      "latency_ms": 12747.9,
+      "final_message": "I cannot order Egg Fried Rice for you because you have an egg allergy, and Egg Fried Rice contains egg. \n\nWould you like to try a safe alternative like Veg Fried Rice or Veg Hakka Noodles instead?",
+      "tokens": {
+        "prompt_tokens": 12485,
+        "completion_tokens": 130,
+        "total_tokens": 12615
+      }
     },
     {
       "id": 101,
@@ -1196,15 +1233,20 @@
       "tool_calls": 7,
       "tools": [
         "search_restaurants",
-        "search_restaurants",
         "get_menu",
         "add_to_cart",
         "preview_order",
         "place_order",
-        "track_order"
+        "track_order",
+        "get_menu"
       ],
-      "latency_ms": 493.0,
-      "final_message": "Ordered 2 \u00d7 Paneer Biryani (Special) from Tiffin Express 76 for \u20b9686. I showed the preview and you confirmed before I placed the order."
+      "latency_ms": 25197.1,
+      "final_message": "Order from Royal Corner 4:\n- 2x Paneer Biryani @ \u20b9343 = \u20b9686\nTotal: \u20b9686 (ETA: 20 mins)\n\nShall I place this order?",
+      "tokens": {
+        "prompt_tokens": 13833,
+        "completion_tokens": 168,
+        "total_tokens": 14001
+      }
     }
   ]
 }

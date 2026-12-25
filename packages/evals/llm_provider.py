@@ -137,7 +137,7 @@ def chat_completion(
     tools: list[dict] | None = None,
     *,
     timeout: float = 60.0,
-    max_attempts: int = 3,
+    max_attempts: int = 4,
 ) -> dict:
     """One OpenAI-compatible chat completion, retrying 429/503 with backoff.
 
@@ -167,13 +167,25 @@ def chat_completion(
             with urllib.request.urlopen(request, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="ignore")[:300] if exc.fp else ""
+            body_text = exc.read().decode("utf-8", errors="ignore") if exc.fp else ""
+            detail = body_text[:600]
             if exc.code in (429, 503) and attempt < max_attempts - 1:
+                wait = None
                 retry_after = exc.headers.get("Retry-After") if exc.headers else None
-                try:
-                    wait = min(float(retry_after), 5.0) if retry_after else min(0.4 * 2**attempt, 5.0)
-                except (TypeError, ValueError):
-                    wait = min(0.4 * 2**attempt, 5.0)
+                if retry_after:
+                    try:
+                        wait = min(float(retry_after), 65.0)
+                    except (TypeError, ValueError):
+                        wait = None
+                if wait is None:
+                    # Google error bodies carry a RetryInfo retryDelay ("32s").
+                    import re
+
+                    m = re.search(r'"retryDelay"\s*:\s*"([\d.]+)s"', body_text)
+                    if m:
+                        wait = min(float(m.group(1)) + 1.0, 65.0)
+                if wait is None:
+                    wait = min(2.0 * 2**attempt, 65.0)
                 time.sleep(wait)
                 last_error = ProviderError(cfg.id, f"HTTP {exc.code}: {detail}", exc.code)
                 continue
@@ -181,5 +193,5 @@ def chat_completion(
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = ProviderError(cfg.id, str(exc))
             if attempt < max_attempts - 1:
-                time.sleep(min(0.4 * 2**attempt, 5.0))
+                time.sleep(min(1.0 * 2**attempt, 30.0))
     raise last_error or ProviderError(cfg.id, "request failed")
