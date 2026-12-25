@@ -7,3 +7,4 @@ pydantic
 passlib[bcrypt]
 pytest
 httpx2
+mcp==2.4.1

@@ -65,3 +65,31 @@ Tests:
 - Live server via `Invoke-RestMethod`: R023 description sanitized,
   peanut-allergen user adding D0551 (Peanut Chikki) correctly rejected 400
   with the allergen reason. **LIVE TEST OK**.
+
+## Phase 5 — MCP server (PASS)
+Built:
+- `apps/mcp/server.py` using official MCP Python SDK **2.4.1** (`MCPServer`,
+  pinned in requirements.txt; v2 renamed FastMCP→MCPServer).
+  Streamable HTTP at `/mcp` (stateless, JSON responses), `GET /health`.
+- Bearer auth middleware (pure ASGI) resolving the exact Phase 2 session
+  tokens (`Authorization: Bearer …` → `sessions` table; added public
+  `get_user_by_token` in `apps/api/auth.py`). Unauthenticated `/mcp`
+  requests get 401. User id passed to tools via contextvar.
+- The 8 tools with typed Pydantic input/output schemas (reusing the REST
+  schemas): `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`,
+  `preview_order`, `place_order`, `track_order`, `cancel_order` — all thin
+  wrappers over `packages/core/commerce.py`; domain errors surface as
+  `ToolError` with the original message (e.g. "Invalid confirmation_id").
+  `place_order` also rejects an empty confirmation id in the tool itself.
+- Run: `python -m apps.mcp.server [--port 8001]`.
+
+Tests:
+- `pytest tests/test_phase5_mcp.py tests/test_phase4_guardrails.py
+  tests/test_phase3.py -q` → **30 passed** (tool registration = exactly the
+  8 tools, direct tool flow search→add→view→preview→place→track,
+  bogus/empty confirmation rejected, unauthenticated calls rejected).
+- Live check with the official SDK client (`tests/manual_mcp_check.py`)
+  against a running server: 401 without token; all 8 tools listed;
+  search/menu (25 dishes)/add (total 343)/view/preview; bogus confirmation
+  rejected; real confirmation placed order PLACED; track PLACED.
+  **MCP LIVE CHECK OK**.

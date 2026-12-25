@@ -74,6 +74,13 @@ def _user_from_token(db: Session, token: str) -> User | None:
     return db.get(User, session_token.user_id)
 
 
+def get_user_by_token(db: Session, token: str | None) -> User | None:
+    """Public token resolution (used by the MCP server bearer middleware)."""
+    if not token:
+        return None
+    return _user_from_token(db, token)
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
     db: Session = Depends(get_db),
