@@ -1,0 +1,40 @@
+# Render Blueprint for Twiggy Genie (API + MCP as two web services).
+# Usage: New -> Blueprint in Render, point it at this repo; set the
+# sync:false env vars (DATABASE_URL, ALLOWED_ORIGINS) in the dashboard.
+# Note: free plans spin down when idle (first request is slow to wake).
+services:
+  - type: web
+    name: twiggy-api
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn apps.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SIM_SPEED
+        value: "5"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  - type: web
+    name: twiggy-mcp
+    runtime: python
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m apps.mcp.server --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: SIM_SPEED
+        value: "5"
+      - key: PYTHONUNBUFFERED
+        value: "1"

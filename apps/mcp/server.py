@@ -20,10 +20,13 @@ import logging
 from contextlib import contextmanager
 from typing import Iterator
 
+import os
+
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.orm import Session
+from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
 from apps.api.auth import get_user_by_token
@@ -284,7 +287,24 @@ def build_app():
         stateless_http=True,
         json_response=True,
     )
-    return BearerAuthMiddleware(inner)
+    # CORS outermost so preflight (no Authorization header) is handled
+    # before bearer auth. ALLOWED_ORIGINS env (comma-separated) in
+    # production; any localhost origin when unset (local dev).
+    allowed_origins = [
+        o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+    ]
+    cors_kwargs = (
+        {"allow_origins": allowed_origins}
+        if allowed_origins
+        else {"allow_origin_regex": r"https?://(localhost|127\.0\.0\.1)(:\d+)?"}
+    )
+    return CORSMiddleware(
+        BearerAuthMiddleware(inner),
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        **cors_kwargs,
+    )
 
 
 app = build_app()

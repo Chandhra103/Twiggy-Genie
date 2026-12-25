@@ -6,6 +6,7 @@ Run from the repo root:
 
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -23,13 +24,23 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Twiggy Genie Commerce API", lifespan=lifespan)
 
-# Frontend (Phase 6) runs on a localhost dev port; allow any localhost origin.
+# CORS: ALLOWED_ORIGINS env (comma-separated) in production, e.g.
+# ALLOWED_ORIGINS=https://twiggy-genie-web.vercel.app
+# Unset -> any localhost origin (local dev frontend on any port).
+_allowed_origins = [
+    o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+_cors_kwargs = (
+    {"allow_origins": _allowed_origins}
+    if _allowed_origins
+    else {"allow_origin_regex": r"https?://(localhost|127\.0\.0\.1)(:\d+)?"}
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    **_cors_kwargs,
 )
 
 app.include_router(auth.router)

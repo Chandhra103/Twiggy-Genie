@@ -356,6 +356,12 @@ Built:
   order is placed: the order card status updates live and each change is
   appended to the tool trace as `track_order (live)`.
 
+Tests: `pytest tests/test_g3_tracking.py -q` → **2 passed** (full
+PLACED..DELIVERED stream at SIM_SPEED=0.3, 401 unauthenticated, 404 for
+another user's order). Live check against the running API placed order
+#220 and streamed all five statuses to DELIVERED. Web rebuilt; API/web
+restarted healthy.
+
 ## Extension Part 4 (follow-up) — security check (PASS)
 Secret scan (tracked files + full git history):
 - `git grep` over tracked files for key patterns (`AIza…`, `gsk_…`,
@@ -372,8 +378,25 @@ Secret scan (tracked files + full git history):
   token and with a bogus token, 200 with a valid token; `.env`
   gitignore/untracked assertions.
 
-Tests: `pytest tests/test_g3_tracking.py -q` → **2 passed** (full
-PLACED..DELIVERED stream at SIM_SPEED=0.3, 401 unauthenticated, 404 for
-another user's order). Live check against the running API placed order
-#220 and streamed all five statuses to DELIVERED. Web rebuilt; API/web
-restarted healthy.
+## Extension Part 5 (follow-up) — deployment readiness (PASS, files only)
+Built:
+- `render.yaml`: two Render web services (twiggy-api:
+  `uvicorn apps.api.main:app --host 0.0.0.0 --port $PORT`; twiggy-mcp:
+  `python -m apps.mcp.server --host 0.0.0.0 --port $PORT`), both with
+  `/health` checks and `DATABASE_URL`/`ALLOWED_ORIGINS` as sync:false
+  env vars (set in the Render dashboard, never committed).
+- `apps/web/vercel.json` (Next.js framework/build settings) plus README
+  documentation to set the Vercel Root Directory to `apps/web`.
+- CORS from env in both API and MCP: `ALLOWED_ORIGINS` (comma-separated)
+  when set, any-localhost regex otherwise. On MCP, CORS wraps the bearer
+  middleware so preflight requests are answered before auth.
+- `scripts/check_deploy.py --api-url ... --mcp-url ...`: checks API
+  /health, POST /api/eval/token (token never printed), unauthenticated
+  /mcp → 401, and an authenticated MCP tools/list. Run live against the
+  local preview stack: **4/4 PASS** (10 tools listed).
+- README top section rewritten: what it is, live URL placeholders
+  (web/API/MCP), test-token snippet, Claude Desktop (mcp-remote config),
+  Cursor (mcp.json), MCP Inspector instructions, and eval summaries
+  (deterministic 40/41; real-LLM 33/41 with token totals).
+
+Tests: `pytest tests/test_part5_deploy.py -q` → **5 passed**.
