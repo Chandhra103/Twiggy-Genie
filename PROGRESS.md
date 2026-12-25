@@ -356,6 +356,22 @@ Built:
   order is placed: the order card status updates live and each change is
   appended to the tool trace as `track_order (live)`.
 
+## Extension Part 4 (follow-up) — security check (PASS)
+Secret scan (tracked files + full git history):
+- `git grep` over tracked files for key patterns (`AIza…`, `gsk_…`,
+  `sk-or-v1-…`, `AQ.…`, literal bearer tokens): **no matches**.
+- `git log -p -S "AIza"`: only two commits touch the string (Phase 6,
+  Part 1) and a full-history added-line scan for all key patterns found
+  **0 hits** -- the only `AIza` occurrences are the detection regexes in
+  the test files themselves. The real key exists only in gitignored
+  `.env` (`git check-ignore -v .env` → `.gitignore:13:.env`;
+  `git ls-files .env` is empty).
+- Tests (`tests/test_part4_security_followup.py`, 3 passed):
+  place_order rejected for missing (400), expired (400), reused (400),
+  and another user's confirmation id (400); `/mcp` returns 401 with no
+  token and with a bogus token, 200 with a valid token; `.env`
+  gitignore/untracked assertions.
+
 Tests: `pytest tests/test_g3_tracking.py -q` → **2 passed** (full
 PLACED..DELIVERED stream at SIM_SPEED=0.3, 401 unauthenticated, 404 for
 another user's order). Live check against the running API placed order
