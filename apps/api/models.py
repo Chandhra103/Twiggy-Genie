@@ -127,6 +127,15 @@ class Cart(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+    # Phase 3: pending preview confirmation for this cart (5-min, single-use).
+    confirmation_id: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confirmation_expires_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    confirmation_cart_hash: Mapped[str | None] = mapped_column(Text, nullable=True)
+    confirmation_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
 
 
 class CartItem(Base):
@@ -152,6 +161,10 @@ class Order(Base):
     )
     restaurant_id: Mapped[str] = mapped_column(
         Text, ForeignKey("restaurants.id"), nullable=False
+    )
+    # Phase 3: the cart whose items became this order (line-item snapshot).
+    cart_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("carts.id"), nullable=True
     )
     status: Mapped[str] = mapped_column(String, nullable=False, default="PLACED")
     total: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

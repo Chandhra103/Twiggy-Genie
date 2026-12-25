@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from apps.api.models import init_db
-from apps.api.routers import auth, eval, restaurants
+from apps.api.routers import auth, cart, eval, restaurants
 
 
 @asynccontextmanager
@@ -35,8 +35,10 @@ app.add_middleware(
 app.include_router(auth.router)
 app.include_router(eval.router)
 app.include_router(restaurants.router)
+app.include_router(cart.router)
 
 
-@app.get("/", tags=["health"])
+@app.get("/")
+@app.get("/health", tags=["health"])
 def health() -> dict:
     return {"status": "ok", "service": "twiggy-commerce-api"}

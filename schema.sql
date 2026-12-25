@@ -50,7 +50,11 @@ CREATE TABLE IF NOT EXISTS carts (
     user_id       INTEGER NOT NULL REFERENCES users(id),
     restaurant_id TEXT NOT NULL REFERENCES restaurants(id),
     status        TEXT NOT NULL DEFAULT 'open',
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    confirmation_id TEXT,
+    confirmation_expires_at TIMESTAMPTZ,
+    confirmation_cart_hash TEXT,
+    confirmation_count INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS cart_items (
@@ -65,6 +69,7 @@ CREATE TABLE IF NOT EXISTS orders (
     id                    SERIAL PRIMARY KEY,
     user_id               INTEGER NOT NULL REFERENCES users(id),
     restaurant_id         TEXT NOT NULL REFERENCES restaurants(id),
+    cart_id               INTEGER REFERENCES carts(id),
     status                TEXT NOT NULL DEFAULT 'PLACED',
     total                 INTEGER NOT NULL DEFAULT 0,
     confirmation_id       TEXT,

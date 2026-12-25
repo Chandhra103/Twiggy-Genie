@@ -131,3 +131,61 @@ class MenuOut(RestaurantInfoOut):
 
     restaurant: RestaurantInfoOut
     dishes: list[DishOut]
+
+
+# --------------------------------------------------------------------------- #
+# Phase 3: cart / orders
+# --------------------------------------------------------------------------- #
+class AddToCartRequest(BaseModel):
+    dish_id: str
+    qty: int = Field(default=1, ge=1)
+
+
+class UpdateCartItemRequest(BaseModel):
+    qty: int = Field(ge=0)
+
+
+class PlaceOrderRequest(BaseModel):
+    # Optional at the schema level so a missing id yields our clean domain
+    # 400 ("requires a valid confirmation_id") instead of a raw 422.
+    confirmation_id: str | None = None
+
+
+class CartItemOut(BaseModel):
+    dish_id: str
+    name: str | None = None
+    veg_type: str | None = None
+    qty: int
+    unit_price: int
+    line_total: int
+
+
+class CartOut(BaseModel):
+    cart_id: int | None = None
+    user_id: int | None = None
+    restaurant_id: str | None = None
+    status: str = "open"
+    items: list[CartItemOut] = Field(default_factory=list)
+    total: int = 0
+
+
+class PreviewOut(CartOut):
+    confirmation_id: str
+    confirmation_expires_at: str
+    expires_in_seconds: int
+    requires_extra_confirmation: bool = False
+    requires_reconfirmation: bool = False
+    needs_extra_confirmation: bool = False
+    confirmation_count: int = 0
+
+
+class OrderOut(BaseModel):
+    id: int
+    user_id: int
+    restaurant_id: str
+    cart_id: int | None = None
+    status: str
+    total: int
+    confirmation_id: str | None = None
+    created_at: str | None = None
+    items: list[CartItemOut] = Field(default_factory=list)
