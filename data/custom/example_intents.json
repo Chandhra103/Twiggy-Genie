@@ -1,0 +1,8 @@
+[
+  {
+    "id": 101,
+    "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad"},
+    "text": "paneer biryani for two",
+    "expect": {"diet_ok": true, "confirm_before_order": true}
+  }
+]

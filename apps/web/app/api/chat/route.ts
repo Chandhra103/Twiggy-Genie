@@ -156,8 +156,32 @@ export async function POST(req: Request) {
         },
       }));
 
+      // Preference memory (G2): fetch the user's usual dish, if any.
+      let usualText = "";
+      try {
+        const apiBase =
+          process.env.TWIGGY_API_URL ||
+          process.env.NEXT_PUBLIC_API_URL ||
+          "http://127.0.0.1:8000";
+        const usualResp = await fetch(`${apiBase}/users/me/usual`, {
+          headers: { Authorization: `Bearer ${bearer}` },
+          signal: AbortSignal.timeout(3000),
+        });
+        if (usualResp.ok) {
+          const data: any = await usualResp.json();
+          if (data?.usual?.suggestion_text) usualText = data.usual.suggestion_text;
+        }
+      } catch {
+        /* preference memory is best-effort; chat works without it */
+      }
+      const systemContent =
+        SYSTEM_PROMPT +
+        (usualText
+          ? `\n\nPreference memory: ${usualText} If the user asks for a recommendation, is vague, or says "my usual", suggest that dish (still preview and confirm before ordering).`
+          : "");
+
       const initialMessages: any[] = [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemContent },
         ...messages
           .filter((m) => m.role === "user" || m.role === "assistant")
           .map((m) => ({ role: m.role, content: m.content })),

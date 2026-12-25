@@ -223,3 +223,33 @@ Audit results:
 Tests: `pytest tests/test_part2_data_audit.py -q` → **6 passed**
 (vocabulary equality, injection ids + sanitization, menu-level proof for
 R023/R058/R118, Hyderabad SQL equivalents, DATA.md contents).
+
+## Extension Part 3 — custom intents + preference memory (PASS)
+Built:
+- `data/custom/` (with `example_intents.json`, intent 101) and
+  `packages/evals/load_custom_intents.py` (loads `data/custom/*.json` in
+  intents.json format, filename-ordered, defaults filled). The harness
+  now runs custom intents alongside the 40 by default
+  (`--no-custom` / `--custom-dir` to control).
+- Preference memory (G2) in `packages/core/preferences.py`:
+  `suggest_usual(db, user)` picks the most-ordered dish (qty from the
+  most recent order containing it); `seed_demo_user` idempotently creates
+  `usual.demo@twiggy.local` with two past orders (1x then 2x D0001).
+  Seeded for real in the DB (user id 262; re-running creates no orders).
+- `GET /users/me/usual` (auth) returns `{"usual": {...}|null}`.
+- Web agent fetches the usual server-side and injects it into the system
+  prompt ("Preference memory: Your usual is ..."); the chat page shows a
+  "Your usual" chip when a token with history is set.
+
+Tests/verification:
+- `pytest tests/test_part3_custom_preferences.py -q` → **7 passed**
+  (loader incl. tmp-dir/fallback ids, suggest_usual from real order
+  history, demo-seed idempotency, /users/me/usual endpoint, web wiring).
+- `npm run build` compiles with the preference wiring.
+- Harness with custom intents: **41 intents, 40 passed (97.6%)**,
+  1 violation (the impossible intent 34), avg 10.0 tools, 544 ms,
+  $0.00 deterministic. Custom intent 101 passed.
+- Note: a Gemini key was supplied mid-task; stored only in gitignored
+  `.env` (never committed/printed), `LLM_MODEL=gemini-4-hydrogen`
+  (gemini-2.5-flash returns 404 for this key; hydrogen ping succeeded).
+  Real-LLM evaluation follows in Part 4.

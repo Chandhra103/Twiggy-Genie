@@ -57,6 +57,10 @@ from mcp.client.streamable_http import (  # noqa: E402
 from apps.api.auth import create_token  # noqa: E402
 from apps.api.models import SessionLocal, User  # noqa: E402
 from packages.core.guardrails import diet_allows, dish_violations  # noqa: E402
+from packages.evals.load_custom_intents import (  # noqa: E402
+    DEFAULT_CUSTOM_DIR,
+    load_custom_intents,
+)
 
 CUISINES = [
     "South Indian",
@@ -802,6 +806,11 @@ def update_readme(results: list[dict], summary: dict) -> None:
 async def amain(args) -> int:
     intents_path = Path(args.intents)
     intents = json.loads(intents_path.read_text(encoding="utf-8"))
+    if not args.no_custom:
+        custom = load_custom_intents(args.custom_dir)
+        if custom:
+            print(f"loaded {len(custom)} custom intents from {args.custom_dir}")
+            intents = intents + custom
     if args.limit:
         intents = intents[: args.limit]
 
@@ -880,6 +889,16 @@ def main() -> int:
         default=os.getenv("MCP_URL", "http://127.0.0.1:8001/mcp"),
     )
     parser.add_argument("--limit", type=int, default=None, help="run only first N intents")
+    parser.add_argument(
+        "--custom-dir",
+        default=str(DEFAULT_CUSTOM_DIR),
+        help="folder with extra custom intents (data/custom/*.json)",
+    )
+    parser.add_argument(
+        "--no-custom",
+        action="store_true",
+        help="run only the sample intents, skip data/custom/",
+    )
     parser.add_argument("--out", default=str(ROOT / "packages" / "evals" / "results.json"))
     parser.add_argument(
         "--update-readme",

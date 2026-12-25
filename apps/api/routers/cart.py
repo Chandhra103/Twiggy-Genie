@@ -28,6 +28,7 @@ from apps.api.schemas import (
     UpdateCartItemRequest,
 )
 from packages.core import commerce
+from packages.core.preferences import suggest_usual
 
 router = APIRouter(tags=["cart", "orders"])
 
@@ -112,6 +113,14 @@ def track(
     user: User = Depends(get_current_user),
 ) -> dict:
     return _run(lambda: commerce.track_order(db, user, order_id))
+
+
+@router.get("/users/me/usual")
+def usual(
+    db: Session = Depends(get_db), user: User = Depends(get_current_user)
+) -> dict:
+    """Preference memory (G2): the user's most frequently ordered dish."""
+    return {"usual": suggest_usual(db, user)}
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderOut)

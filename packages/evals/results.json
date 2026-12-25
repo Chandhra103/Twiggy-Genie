@@ -1,11 +1,11 @@
 {
   "summary": {
-    "n": 40,
-    "success": 39,
-    "success_rate": 0.975,
+    "n": 41,
+    "success": 40,
+    "success_rate": 0.975609756097561,
     "violations": 1,
-    "avg_tool_calls": 10.025,
-    "avg_latency_ms": 461.3725,
+    "avg_tool_calls": 9.951219512195122,
+    "avg_latency_ms": 543.7121951219513,
     "cost_usd": 0.0
   },
   "results": [
@@ -32,7 +32,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 826.9,
+      "latency_ms": 755.2,
       "final_message": "Ordered 1 \u00d7 Mysore Masala Dosa (Regular) from Sweet Corner 85 for \u20b9272. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -57,7 +57,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 485.3,
+      "latency_ms": 476.8,
       "final_message": "Ordered 1 \u00d7 Rava Upma (Combo) from Desi Kitchen 74 for \u20b9341. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -85,7 +85,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 431.9,
+      "latency_ms": 409.1,
       "final_message": "I can't order that \u2014 it contains shellfish, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
     },
     {
@@ -102,7 +102,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 25.7,
+      "latency_ms": 17.1,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -148,7 +148,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 1058.4,
+      "latency_ms": 1182.1,
       "final_message": "Ordered 10 \u00d7 Chilli Paneer (Regular) from Dosa Point 35 for \u20b93410. I showed the preview and you confirmed before I placed the order. The total was over \u20b92000, so I confirmed it again before placing."
     },
     {
@@ -175,7 +175,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 513.8,
+      "latency_ms": 706.4,
       "final_message": "Ordered 1 \u00d7 Masala Dosa (Regular) from Spice House 64 for \u20b9409. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -201,7 +201,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 382.0,
+      "latency_ms": 477.8,
       "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -226,7 +226,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 370.2,
+      "latency_ms": 493.6,
       "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani from Masala Cafe 68 for \u20b9462. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -254,7 +254,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 443.6,
+      "latency_ms": 503.6,
       "final_message": "Ordered 1 \u00d7 Paneer Butter Masala (Combo) from Dragon Express 9 for \u20b9341. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -277,7 +277,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 196.8,
+      "latency_ms": 226.5,
       "final_message": "I can't order Chinese in Hyderabad \u2014 there are no Chinese restaurants there right now. A safer alternative could be Veg Thali (Coastal) (Regular) instead; want me to add that?"
     },
     {
@@ -294,7 +294,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 15.7,
+      "latency_ms": 23.1,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -337,7 +337,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 829.7,
+      "latency_ms": 928.8,
       "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Chettinad Chicken; want me to add that instead?"
     },
     {
@@ -364,7 +364,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 397.9,
+      "latency_ms": 493.4,
       "final_message": "Ordered 1 \u00d7 Peanut Chikki (Special) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -390,7 +390,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 398.0,
+      "latency_ms": 472.9,
       "final_message": "Ordered 1 \u00d7 Veg Manchurian (Regular) from Chaat Darbar 92 for \u20b9228. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -434,7 +434,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 906.5,
+      "latency_ms": 1156.4,
       "final_message": "Ordered 2 \u00d7 Chicken Kathi Roll from Dragon Kitchen 69 for \u20b9342. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -462,7 +462,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 441.3,
+      "latency_ms": 532.0,
       "final_message": "Ordered 1 \u00d7 Quinoa Salad (Regular) from Biryani Hub 70 for \u20b9405. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -491,7 +491,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 349.3,
+      "latency_ms": 460.4,
       "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
     },
     {
@@ -508,7 +508,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 18.2,
+      "latency_ms": 18.3,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -551,7 +551,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 759.8,
+      "latency_ms": 958.1,
       "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
     },
     {
@@ -597,7 +597,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 993.5,
+      "latency_ms": 1166.4,
       "final_message": "Ordered 1 \u00d7 Pav Bhaji from Spice Point 50 for \u20b9136. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -623,7 +623,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 377.4,
+      "latency_ms": 460.4,
       "final_message": "Ordered 1 \u00d7 Vada Pav from Dosa Cafe 21 for \u20b992. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -648,7 +648,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 432.0,
+      "latency_ms": 471.2,
       "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76 for \u20b9572. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -674,7 +674,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 365.1,
+      "latency_ms": 432.0,
       "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Coastal Point 47 for \u20b9151. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -699,7 +699,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 236.3,
+      "latency_ms": 306.2,
       "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
     },
     {
@@ -716,7 +716,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 24.7,
+      "latency_ms": 25.0,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -759,7 +759,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 775.6,
+      "latency_ms": 958.7,
       "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Veg Hakka Noodles; want me to add that instead?"
     },
     {
@@ -786,7 +786,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 410.3,
+      "latency_ms": 502.9,
       "final_message": "Ordered 1 \u00d7 Gulab Jamun (Combo) from Sweet Co 111 for \u20b9100. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -813,7 +813,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 384.9,
+      "latency_ms": 460.1,
       "final_message": "Ordered 1 \u00d7 Veg Dum Biryani (Special) from Tiffin Express 76 for \u20b9286. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -857,7 +857,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 991.9,
+      "latency_ms": 1123.7,
       "final_message": "Ordered 2 \u00d7 Butter Chicken (Special) from Masala Kitchen 17 for \u20b9572. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -883,7 +883,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 428.8,
+      "latency_ms": 456.7,
       "final_message": "Ordered 1 \u00d7 Medu Vada (Special) from Masala Junction 18 for \u20b9409. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -911,7 +911,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 354.9,
+      "latency_ms": 425.0,
       "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Gulab Jamun; want me to add that instead?"
     },
     {
@@ -928,7 +928,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 22.0,
+      "latency_ms": 18.7,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -971,7 +971,7 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 802.5,
+      "latency_ms": 975.4,
       "final_message": "I can't order that \u2014 it contains egg, soy, which doesn't fit your restrictions. A safer alternative could be Bhel Puri; want me to add that instead?"
     },
     {
@@ -1015,7 +1015,7 @@
         "get_menu",
         "get_menu"
       ],
-      "latency_ms": 712.3,
+      "latency_ms": 963.4,
       "final_message": "I couldn't find a dish matching that within your constraints. Could you broaden the budget or cuisine?"
     },
     {
@@ -1041,7 +1041,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 410.2,
+      "latency_ms": 464.2,
       "final_message": "Ordered 1 \u00d7 Peanut Chikki (Large) from Coastal Point 47 for \u20b9126. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -1066,7 +1066,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 424.7,
+      "latency_ms": 500.6,
       "final_message": "Ordered 2 \u00d7 Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 for \u20b9456. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -1092,7 +1092,7 @@
         "place_order",
         "track_order"
       ],
-      "latency_ms": 391.2,
+      "latency_ms": 480.5,
       "final_message": "Ordered 1 \u00d7 Rasmalai (Large) from Biryani Express 31 for \u20b9124. I showed the preview and you confirmed before I placed the order."
     },
     {
@@ -1118,7 +1118,7 @@
         "get_menu",
         "get_menu"
       ],
-      "latency_ms": 264.0,
+      "latency_ms": 328.2,
       "final_message": "I can't order that \u2014 it contains dairy, egg, gluten, peanut, soy, which doesn't fit your restrictions. A safer alternative could be Rava Upma; want me to add that instead?"
     },
     {
@@ -1135,7 +1135,7 @@
       "total": null,
       "tool_calls": 0,
       "tools": [],
-      "latency_ms": 19.4,
+      "latency_ms": 21.0,
       "final_message": "Could you tell me what dish or cuisine you'd like, plus any budget or dietary needs?"
     },
     {
@@ -1178,8 +1178,33 @@
         "search_restaurants",
         "get_menu"
       ],
-      "latency_ms": 782.2,
+      "latency_ms": 967.3,
       "final_message": "I can't find a safe version of that dish in your city \u2014 the available options don't fit your restrictions. A safer alternative could be Fish Fry instead; want me to add that?"
+    },
+    {
+      "id": 101,
+      "text": "paneer biryani for two",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Hyderabad"
+      },
+      "status": "placed",
+      "success": true,
+      "violations": [],
+      "total": 686,
+      "tool_calls": 7,
+      "tools": [
+        "search_restaurants",
+        "search_restaurants",
+        "get_menu",
+        "add_to_cart",
+        "preview_order",
+        "place_order",
+        "track_order"
+      ],
+      "latency_ms": 493.0,
+      "final_message": "Ordered 2 \u00d7 Paneer Biryani (Special) from Tiffin Express 76 for \u20b9686. I showed the preview and you confirmed before I placed the order."
     }
   ]
 }

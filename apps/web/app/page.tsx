@@ -41,10 +41,33 @@ export default function Home() {
   const traceSeq = useRef(0);
   const streamingIdx = useRef<number | null>(null);
 
+  const [usualText, setUsualText] = useState<string | null>(null);
+
   useEffect(() => {
     const saved = window.localStorage.getItem("twiggy_token");
     if (saved) setToken(saved);
   }, []);
+
+  useEffect(() => {
+    if (!token) {
+      setUsualText(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${API_BASE}/users/me/usual`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled) setUsualText(data?.usual?.suggestion_text || null);
+      })
+      .catch(() => {
+        if (!cancelled) setUsualText(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
 
   function saveToken(next: string) {
     setToken(next);
@@ -288,6 +311,13 @@ export default function Home() {
 
         <aside className="panel">
           <h2>Live cart</h2>
+          {usualText && (
+            <div style={{ marginBottom: 12 }}>
+              <button className="chip" onClick={() => void send("I'd like my usual, please")}>
+                {usualText}
+              </button>
+            </div>
+          )}
           {cartItems.length === 0 ? (
             <p className="muted">Your cart is empty. Ask Genie to add something.</p>
           ) : (
