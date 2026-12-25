@@ -400,3 +400,14 @@ Built:
   (deterministic 40/41; real-LLM 33/41 with token totals).
 
 Tests: `pytest tests/test_part5_deploy.py -q` → **5 passed**.
+
+## Extension Part 6 (follow-up) — final verification (PASS)
+- Full suite: `pytest tests -q` → **83 passed**.
+- Eval re-run (deterministic mode, `--update-readme`): **40/41 intents
+  pass (97.6%)**, 1 violation (the dataset-impossible intent 34),
+  avg 10.0 tool calls/intent, avg 296 ms, 0 tokens / $0.00. README eval
+  table regenerated and labelled `Mode: deterministic`; the earlier
+  real-LLM run (33/41, 841,822 tokens) remains documented above and in
+  the README summary.
+- Preview stack (ports 3000/8000/8001 + twiggy-pg) left running.
+  No push performed in this follow-up round (commits are local).
