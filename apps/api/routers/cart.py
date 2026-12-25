@@ -14,11 +14,15 @@
 
 from __future__ import annotations
 
+import json
+import time
+
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from apps.api.auth import get_current_user, get_db
-from apps.api.models import User
+from apps.api.models import SessionLocal, User
 from apps.api.schemas import (
     AddToCartRequest,
     CartOut,
@@ -121,6 +125,64 @@ def usual(
 ) -> dict:
     """Preference memory (G2): the user's most frequently ordered dish."""
     return {"usual": suggest_usual(db, user)}
+
+
+@router.get("/orders/{order_id}/events")
+def order_events(
+    order_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """SSE stream of order status changes until a terminal status.
+
+    Each event is `data: {"type":"order_status","order_id":...,"status":...}`.
+    Statuses advance lazily via the shared simulator (SIM_SPEED) as the
+    stream polls; the stream closes on DELIVERED or CANCELLED.
+    """
+    # Ownership/existence check before streaming starts (404 if not yours).
+    try:
+        commerce.track_order(db, user, order_id)
+    except commerce.CommerceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+    user_id = user.id
+
+    def generate():
+        last_status = None
+        while True:
+            session = SessionLocal()
+            try:
+                fresh_user = session.get(User, user_id)
+                current = commerce.track_order(session, fresh_user, order_id)
+            except commerce.CommerceError as exc:
+                yield f"data: {json.dumps({'type': 'error', 'message': exc.detail})}\n\n"
+                return
+            finally:
+                session.close()
+            status = current["status"]
+            if status != last_status:
+                yield (
+                    "data: "
+                    + json.dumps(
+                        {
+                            "type": "order_status",
+                            "order_id": current["id"],
+                            "status": status,
+                            "total": current["total"],
+                        }
+                    )
+                    + "\n\n"
+                )
+                last_status = status
+            if status in commerce.TERMINAL_STATUSES:
+                return
+            poll = max(0.2, min(1.0, commerce.stage_seconds() / 2))
+            time.sleep(poll)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/orders/{order_id}/cancel", response_model=OrderOut)

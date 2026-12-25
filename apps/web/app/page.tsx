@@ -78,6 +78,54 @@ export default function Home() {
     };
   }, [token]);
 
+  // Live order tracking (G3): stream status changes into the chat/order card.
+  useEffect(() => {
+    if (!order?.id || !token) return;
+    if (order.status === "DELIVERED" || order.status === "CANCELLED") return;
+    const ctrl = new AbortController();
+    let lastStatus = order.status;
+    (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/orders/${order.id}/events`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: ctrl.signal,
+        });
+        if (!res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const ev = JSON.parse(line.slice(6));
+              if (ev.type === "order_status" && ev.status && ev.status !== lastStatus) {
+                lastStatus = ev.status;
+                setOrder((prev) => (prev ? { ...prev, status: ev.status } : prev));
+                const id = ++traceSeq.current;
+                setTrace((t) => [
+                  ...t,
+                  { id, name: "track_order (live)", argsText: `order_id=${ev.order_id}`, resultText: `status → ${ev.status}`, isError: false },
+                ]);
+              }
+            } catch {
+              /* ignore partial lines */
+            }
+          }
+        }
+      } catch {
+        /* stream aborted or finished */
+      }
+    })();
+    return () => ctrl.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, token]);
+
   function saveToken(next: string) {
     setToken(next);
     if (next) window.localStorage.setItem("twiggy_token", next);

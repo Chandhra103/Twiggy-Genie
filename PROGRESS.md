@@ -345,3 +345,19 @@ Built:
 Tests: `pytest tests/test_part2_ui_followup.py tests/test_phase3.py -q`
 → **16 passed** (card/trace/429 presence in UI source + preview ETA over
 HTTP). `npm run build` compiles; API/MCP/web restarted and healthy.
+
+## Extension Part 3 (follow-up) — live tracking G3 (PASS)
+Built:
+- `GET /orders/{order_id}/events` SSE endpoint (auth + ownership checked
+  before streaming): polls the lazy simulator with a fresh DB session per
+  tick and emits `order_status` events on every change until
+  DELIVERED/CANCELLED, then closes the stream.
+- Web UI consumes it with a bearer-authenticated fetch stream after an
+  order is placed: the order card status updates live and each change is
+  appended to the tool trace as `track_order (live)`.
+
+Tests: `pytest tests/test_g3_tracking.py -q` → **2 passed** (full
+PLACED..DELIVERED stream at SIM_SPEED=0.3, 401 unauthenticated, 404 for
+another user's order). Live check against the running API placed order
+#220 and streamed all five statuses to DELIVERED. Web rebuilt; API/web
+restarted healthy.
