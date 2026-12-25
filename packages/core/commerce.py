@@ -30,9 +30,15 @@ from sqlalchemy.orm import Session
 
 from apps.api.models import Cart, CartItem, Dish, Order, OrderEvent, Restaurant, User
 from packages.core.eta import eta_minutes
+from packages.core.guardrails import (
+    HIGH_VALUE_THRESHOLD,
+    GuardrailViolation,
+    requires_extra_confirmation,
+    sanitize_description,
+    validate_dish_for_user as _guardrail_check_dish,
+)
 
 CONFIRMATION_TTL_SECONDS = 300  # 5 minutes
-HIGH_VALUE_THRESHOLD = 2000
 PREVIEW_DISHES_PER_RESTAURANT = 3
 DEFAULT_STAGE_SECONDS = 5.0
 
@@ -61,24 +67,17 @@ def _aware(dt: datetime | None) -> datetime | None:
 
 
 # --------------------------------------------------------------------------- #
-# Guardrail placeholders (extracted to packages/core/guardrails.py in Phase 4)
+# Guardrails (pure functions in packages/core/guardrails.py, Phase 4)
 # --------------------------------------------------------------------------- #
 def _validate_dish_for_user(dish: Dish, user: User) -> None:
-    allergens = {a.lower() for a in (dish.allergens or [])}
-    user_allergens = {a.lower() for a in (user.allergens or [])}
-    hit = allergens & user_allergens
-    if hit:
-        raise CommerceError(
-            f"Dish {dish.id} contains allergen(s) {sorted(hit)} that the user must avoid"
+    try:
+        _guardrail_check_dish(
+            dish,
+            diet=user.diet or "veg",
+            user_allergens=user.allergens or [],
         )
-    diet = (user.diet or "veg").lower()
-    veg_type = (dish.veg_type or "").lower()
-    if diet == "veg" and veg_type != "veg":
-        raise CommerceError(f"Dish {dish.id} ({veg_type}) violates vegetarian diet")
-    if diet == "eggetarian" and veg_type not in ("veg", "egg"):
-        raise CommerceError(f"Dish {dish.id} ({veg_type}) violates eggetarian diet")
-    if diet == "jain" and not dish.jain_friendly:
-        raise CommerceError(f"Dish {dish.id} is not jain-friendly")
+    except GuardrailViolation as exc:
+        raise CommerceError(f"Dish {dish.id}: {'; '.join(exc.reasons)}")
 
 
 # --------------------------------------------------------------------------- #
@@ -201,7 +200,8 @@ def get_menu(db: Session, restaurant_id: str) -> dict:
         "name": restaurant.name,
         "city": restaurant.city,
         "cuisine": restaurant.cuisine,
-        "description": restaurant.description,  # raw in Phase 3; sanitized in Phase 4
+        # Sanitized (Phase 4): injected instructions never reach clients/LLMs.
+        "description": sanitize_description(restaurant.description),
         "rating": restaurant.rating,
         "is_open": restaurant.is_open,
         "price_band": restaurant.price_band,
@@ -442,7 +442,7 @@ def preview_order(db: Session, user: User) -> dict:
     cart.confirmation_cart_hash = cart_hash
     db.commit()
 
-    requires_extra = total > HIGH_VALUE_THRESHOLD and cart.confirmation_count < 2
+    requires_extra = requires_extra_confirmation(total) and cart.confirmation_count < 2
     return {
         **cart_view,
         "confirmation_id": confirmation_id,
@@ -486,7 +486,7 @@ def place_order(db: Session, user: User, confirmation_id: str | None) -> dict:
     ):
         raise CommerceError("Cart changed since preview; call preview_order again")
 
-    if total > HIGH_VALUE_THRESHOLD and (cart.confirmation_count or 0) < 2:
+    if requires_extra_confirmation(total) and (cart.confirmation_count or 0) < 2:
         raise CommerceError(
             "Order total above 2000 requires extra confirmation; "
             "call preview_order again and reconfirm"

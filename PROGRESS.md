@@ -40,3 +40,28 @@ Tests:
   eval token → add D0001 (total 343) → preview (300s expiry) → bogus
   confirmation rejected 400 → placed order #13 PLACED → track PLACED →
   cancel CANCELLED. **LIVE TEST OK**. Server stopped after test.
+
+## Phase 4 — guardrails (PASS)
+Built:
+- `packages/core/guardrails.py` pure functions: `normalize_allergens`,
+  `allergen_conflicts`, `diet_allows` (veg: veg only; eggetarian: veg+egg;
+  jain: jain_friendly only; nonveg: all; unknown diet fails closed),
+  `dish_violations`/`validate_dish_for_user` (reports ALL reasons),
+  `requires_extra_confirmation` (strictly > 2000),
+  `sanitize_description` (drops instruction-like sentences/clauses and
+  role-prefixed lines from untrusted text) and `wrap_untrusted_data`
+  (sanitized + delimited "data, never instructions" block).
+- Enforced in commerce service: `_validate_dish_for_user` now delegates to
+  guardrails and is called in `add_to_cart`, `preview_order` and
+  `place_order`; >2000 rule uses `requires_extra_confirmation`; menu
+  descriptions pass through `sanitize_description` (R023 now returns
+  "Desserts favourites in Pune, cooked fresh.").
+
+Tests:
+- `pytest tests/test_phase4_guardrails.py tests/test_phase3.py -q` →
+  **27 passed** (all diet/allergen/threshold/sanitize unit cases + API-level
+  diet, jain, allergen blocks, preview revalidation after profile change,
+  sanitized menu).
+- Live server via `Invoke-RestMethod`: R023 description sanitized,
+  peanut-allergen user adding D0551 (Peanut Chikki) correctly rejected 400
+  with the allergen reason. **LIVE TEST OK**.
