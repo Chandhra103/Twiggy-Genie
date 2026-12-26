@@ -134,6 +134,7 @@ def search_restaurants(
             user_lat=user_lat,
             user_lng=user_lng,
             user_city=user_city,
+            restaurant_city=restaurant.city,
         )
         if max_eta is not None and eta > max_eta:
             continue
@@ -455,6 +456,7 @@ def preview_order(db: Session, user: User) -> dict:
             user_lat=user.lat,
             user_lng=user.lng,
             user_city=user.city,
+            restaurant_city=restaurant.city,
         ),
         "confirmation_id": confirmation_id,
         "confirmation_expires_at": expires_at.isoformat(),

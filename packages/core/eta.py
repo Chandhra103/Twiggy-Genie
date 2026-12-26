@@ -5,7 +5,8 @@ speed of 20 km/h over the great-circle (haversine) distance between the
 restaurant and the user.
 
 Location fallback (when the user has no lat/lng, e.g. eval users):
-the centroid of the user's city if known, otherwise a fixed 5 km.
+the centroid of the user's city if known, otherwise the restaurant's
+city centroid, and finally a fixed 5 km distance.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import math
 SPEED_KMH = 20.0
 DEFAULT_DISTANCE_KM = 5.0
 EARTH_RADIUS_KM = 6371.0
+MAX_ETA_MINUTES = 120
 
 # Approximate city centres for the 6 Twiggy cities (fallback user location).
 CITY_CENTROIDS: dict[str, tuple[float, float]] = {
@@ -51,31 +53,38 @@ def eta_minutes(
     user_lat: float | None = None,
     user_lng: float | None = None,
     user_city: str | None = None,
+    restaurant_city: str | None = None,
     speed_kmh: float = SPEED_KMH,
 ) -> int:
     """Total ETA in whole minutes: prep + travel.
 
-    If the user location is unknown, falls back to their city centroid,
-    and finally to a fixed ``DEFAULT_DISTANCE_KM``.
+    If the user location is unknown, falls back to the user's city
+    centroid, then the restaurant's city centroid, and finally to a
+    fixed ``DEFAULT_DISTANCE_KM``. The result is capped at
+    ``MAX_ETA_MINUTES`` so cross-city fallbacks never produce absurd ETAs.
     """
     prep = int(prep_minutes or 0)
 
-    if user_lat is None or user_lng is None:
-        centroid = CITY_CENTROIDS.get((user_city or "").strip().lower())
+    lat, lng = user_lat, user_lng
+    if (lat is None or lng is None) and (user_city or restaurant_city):
+        centroid = CITY_CENTROIDS.get(
+            ((user_city or restaurant_city) or "").strip().lower()
+        )
         if centroid is not None:
-            user_lat, user_lng = centroid
+            lat, lng = centroid
 
     if (
         restaurant_lat is None
         or restaurant_lng is None
-        or user_lat is None
-        or user_lng is None
+        or lat is None
+        or lng is None
     ):
         distance_km = DEFAULT_DISTANCE_KM
     else:
         distance_km = haversine_km(
             float(restaurant_lat), float(restaurant_lng),
-            float(user_lat), float(user_lng),
+            float(lat), float(lng),
         )
 
-    return int(round(prep + travel_time_minutes(distance_km, speed_kmh)))
+    eta = int(round(prep + travel_time_minutes(distance_km, speed_kmh)))
+    return min(eta, MAX_ETA_MINUTES)
