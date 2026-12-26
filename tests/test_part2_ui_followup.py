@@ -18,15 +18,20 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_page_has_confirmation_card_and_trace():
-    page = (ROOT / "apps" / "web" / "app" / "page.tsx").read_text(encoding="utf-8")
-    # confirmation card with items/total/ETA and Yes/No
-    assert "confirm-card" in page
-    assert "Place this order?" in page
-    assert "Yes, place order" in page
-    assert "eta_minutes" in page
-    assert "pendingPreview" in page
+    web = ROOT / "apps" / "web"
+    page = (web / "app" / "page.tsx").read_text(encoding="utf-8")
+    components = "\n".join(
+        p.read_text(encoding="utf-8") for p in sorted((web / "components").glob("*.tsx"))
+    )
+    combined = page + "\n" + components
+    # confirmation card with items/total/ETA and Yes/No (ConfirmationCard component)
+    assert "Place this order?" in combined
+    assert "Place order" in combined
+    assert "eta_minutes" in combined
+    assert "pendingPreview" in page and "ConfirmationCard" in page
     # visible tool trace (name + args + result summary) is retained
-    assert "tool_call" in page and "tool_result" in page and "resultText" in page
+    assert "tool_call" in page and "tool_result" in page
+    assert "resultText" in combined
     # preview results populate the card
     assert 'ev.name === "preview_order"' in page
 

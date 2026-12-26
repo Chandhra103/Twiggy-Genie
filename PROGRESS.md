@@ -411,3 +411,45 @@ Tests: `pytest tests/test_part5_deploy.py -q` → **5 passed**.
   the README summary.
 - Preview stack (ports 3000/8000/8001 + twiggy-pg) left running.
   No push performed in this follow-up round (commits are local).
+
+## UI redesign — responsive professional Genie web app (PASS)
+Frontend-only rewrite of `apps/web` (no backend/MCP/guardrail/API changes;
+name/address are kept in localStorage since the existing API has no name
+field). Stack: Tailwind CSS v4 (`@tailwindcss/postcss`), Inter Variable,
+lucide-react icons (no emoji in UI chrome).
+- Layout: mobile-first `h-dvh` full-screen chat with sticky composer,
+  floating cart button (count + total) opening a slide-over cart sheet;
+  tablet slide-over; desktop (>=1024px) two columns (chat left, cart +
+  tracking right) with a collapsible tool-call trace panel. 44px touch
+  targets, visible focus rings, aria labels/expanded states, dark mode via
+  `prefers-color-scheme`, `prefers-reduced-motion` respected.
+- Screens/components (`apps/web/components/`): TopBar (logo, diet/allergen
+  chips, account menu with Log out), AuthCard (Sign up with name/city/diet/
+  allergen chips/budget + inline validation, Log in, "Try with a test
+  profile"; session remembered in localStorage), chat bubbles with typing
+  indicator, auto-scroll, Stop-generating button, quick prompts (incl.
+  "your usual" chip), collapsible ToolTrace (status icon, tap to expand
+  args/result), restaurant/dish cards with Add buttons (same REST
+  add-to-cart path), CartPanel (quantity steppers, remove, price breakdown,
+  restaurant + ETA, Review order), ConfirmationCard (items/total/address/
+  ETA, Place order/Edit/No, stronger >2000 warning; typing "yes" still
+  works), TrackingStepper (5 steps, live SSE updates, Cancel only while
+  PLACED/ACCEPTED), error banner with Retry (rate-limit friendly),
+  offline notice, cart skeleton/empty states.
+- PWA: `app/manifest.ts`, `public/sw.js` (cache-first statics, API never
+  cached), generated 192/512 PNG icons + SVG favicon, theme-color split
+  light/dark, page title/meta in `layout.tsx`.
+
+Verification:
+- `npm run build` compiles clean (TypeScript + routes incl.
+  /manifest.webmanifest, /icon.svg).
+- Playwright (system Chrome) screenshots at 390x844, 768x1024, 1440x900 for
+  welcome / chat-with-cart / order preview / tracking stepper saved in
+  `docs/screenshots/` (12 PNGs); scripted overflow check passed at every
+  size (`scrollWidth == innerWidth`). A clipped-auth-card bug found by the
+  desktop welcome shot was fixed (margin-auto centering) and re-shot.
+- Earlier live agent tests re-run: **9/9 scenarios pass**
+  (`tests/manual_agent_check.py`, transcripts regenerated).
+- `pytest tests -q` → **90 passed** (incl. new `test_ui_redesign.py`;
+  Phase 6/Part-2 UI tests updated to the component structure).
+- Preview stack rebuilt/restarted and healthy on 3000/8000/8001. No push.

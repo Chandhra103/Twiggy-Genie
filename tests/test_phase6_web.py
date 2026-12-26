@@ -41,8 +41,13 @@ def test_package_scripts_and_mcp_dependency():
 
 def test_ui_has_chat_trace_and_cart_panel():
     page = read(WEB / "app" / "page.tsx")
+    components = "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in sorted((WEB / "components").glob("*.tsx"))
+    )
     assert "tool_call" in page and "tool_result" in page  # visible trace
-    assert "Live cart" in page
+    assert "Live cart" in components  # cart panel component
+    assert "ToolTrace" in page and "CartPanel" in page
     assert "/api/chat" in page  # streaming chat endpoint
     assert "twiggy_token" in page  # bearer token stored client-side
 
