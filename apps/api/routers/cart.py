@@ -123,8 +123,18 @@ def track(
 def usual(
     db: Session = Depends(get_db), user: User = Depends(get_current_user)
 ) -> dict:
-    """Preference memory (G2): the user's most frequently ordered dish."""
-    return {"usual": suggest_usual(db, user)}
+    """Preference memory (G2): the user's most frequently ordered dish,
+    plus the user profile (diet/allergens/city/budget) for the agent.
+    """
+    return {
+        "usual": suggest_usual(db, user),
+        "profile": {
+            "diet": user.diet,
+            "allergens": user.allergens or [],
+            "city": user.city,
+            "budget": user.default_budget,
+        },
+    }
 
 
 @router.get("/orders/{order_id}/events")

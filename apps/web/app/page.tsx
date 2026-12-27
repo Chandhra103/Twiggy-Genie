@@ -703,8 +703,18 @@ export default function Home() {
                 </div>
               )}
 
-              <RestaurantCards results={searchCards} onAdd={(dishId, name) => void addFromCard(dishId, name)} />
-              {menuCard && <DishCards menu={menuCard} onAdd={(dishId, name) => void addFromCard(dishId, name)} />}
+              <RestaurantCards
+                results={searchCards}
+                onAdd={(dishId, name) => void addFromCard(dishId, name)}
+                profile={profile}
+              />
+              {menuCard && (
+                <DishCards
+                  menu={menuCard}
+                  onAdd={(dishId, name) => void addFromCard(dishId, name)}
+                  profile={profile}
+                />
+              )}
 
               {pendingPreview && (
                 <div id="confirm-card" className="max-w-[560px]">

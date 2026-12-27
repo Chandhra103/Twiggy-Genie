@@ -501,3 +501,99 @@ Verification:
 - `pytest tests -q` → **90 passed** (incl. new `test_ui_redesign.py`;
   Phase 6/Part-2 UI tests updated to the component structure).
 - Preview stack rebuilt/restarted and healthy on 3000/8000/8001. No push.
+
+## Part 2 (this round) — Diet and allergen enforcement everywhere (PASS)
+Guardrails live in `packages/core/guardrails.py` and are enforced in
+`packages/core/commerce.py` (add_to_cart / preview_order / place_order).
+- REST API: POST /cart/items returns 400 with clear reason when a user
+  tries to add a dish violating their diet or containing an allergen.
+  Tested: veg user -> chicken biryani (diet), egg biryani (diet), peanut dish
+  (allergen); jain user -> non-jain dish (diet); eggetarian -> chicken (diet);
+  nonveg + peanut -> peanut dish (allergen). All 400 with reason in detail.
+  Compatible dish still adds (201).
+- MCP tools: same service layer, same enforcement. add_to_cart tool raises
+  for incompatible dishes; allows compatible dish (total > 0).
+- Preview revalidation: tightening profile after adding an item causes
+  preview_order to fail with allergen/diet reason.
+- Pure guardrail unit tests: diet matrix (veg/eggetarian/jain/nonveg/unknown),
+  allergen conflicts, dish_violations reporting all reasons.
+- UI (frontend-only affordance): packages/web/lib/guardrails.ts mirrors
+  backend rules; RestaurantCards and DishCards filter out / disable Add
+  for diet-incompatible and allergen-containing dishes with clear reason
+  tooltips. Backend re-enforces on every add/preview/place.
+- Duplicate dish note: R004 lists "Hyderabadi Chicken Biryani (Large)" at
+  ₹286 as both D0089 and D0092; R044 lists D1095 at same price/name.
+  Dataset loaded as-is; no IDs changed; noted in DATA.md.
+- Tests (tests/test_part2_diet_allergen.py, 7 pass): REST blocks 6 diet/
+  allergen cases + allows compatible; MCP blocks 6 + allows compatible;
+  preview revalidation after profile change; diet matrix; allergen conflicts;
+  dish_violations reporting all reasons.
+
+## Part 3 (this round) — Real-LLM eval (IN PROGRESS)
+- Root cause analysis of 33/41 run: harness system prompt did not include
+  user profile (diet/allergens/city/budget), so LLM could not enforce rules;
+  harness did not auto-confirm previews, so LLM's "yes" confirmation was
+  never sent; menu fetch failures were not retried, causing false
+  diet_ok/allergen failures; menu-unavailable cases were scored as diet
+  violations.
+- Fixes in packages/evals/run_intents.py:
+  - system_prompt(profile) injects diet/allergens/city/budget into LLM
+    system prompt; adds explicit "never add alternatives or place without
+    explicit yes" rule.
+  - Harness auto-confirms previews ("Yes, please place it" / reconfirm for
+    >2000) when LLM presents a preview.
+  - get_menu retries once on failure; menu_unavailable flag excludes
+    diet_ok/no_allergen scoring when menu can't be fetched.
+  - Harness acts as simulated user: confirms previews, answers clarifying.
+- Re-running real-LLM eval (41 intents) with gemini-3.5-flash-lite in
+  background. Results will update README table and packages/evals/results.json
+  when complete.
+- Known dataset-impossible intent: 34 (dessert under ₹150, Hyderabad —
+  cheapest Hyderabad dish is ₹184, no dessert cuisine there).
+
+## Part 4 (this round) — Key and secret audit (PASS)
+1. .env and .env.local: in .gitignore (line 13), untracked
+   (git ls-files .env* returns nothing for .env; .env.example is tracked
+   with empty placeholders only).
+2. Full git history scan (git log -p --all -U0): only postgresql://
+   placeholder default user:password@localhost:5432/twiggy found (3
+   commits — not real credentials). No AIza/gsk_/sk-or-v1/Bearer secrets.
+   No real secret ever committed.
+3. Tracked files + docs/ + PROGRESS.md + README.md + screenshots: scanned
+   for key patterns and bearer tokens — 0 real secrets found. Only empty
+   placeholder assignments in .env.example and test assertions with
+   obviously fake values ("abc123").
+4. Client-side code: only NEXT_PUBLIC_* env vars reach the browser
+   (verified by scanning apps/web/app + apps/web/lib). Gemini key is
+   read server-side only in apps/web/app/api/chat/route.ts via
+   readGeminiKey(); never printed, never in error messages, never in
+   client bundle.
+5. Chat route errors return generic messages ("rate limit…try again",
+   generic provider error); no key or full env in responses.
+   Server-side logs: no token/header logging in apps/api/* or apps/mcp/*.
+6. scripts/check_secrets.py: pre-commit check that fails if any tracked
+   file contains a key pattern or real secret value assignment. Allows
+   empty .env.example placeholders and obviously fake test fixtures
+   ("abc123", "fake-groq", etc.). check_secrets.py -> OK (tracked files).
+   check_secrets.py --all flags only untracked .env (expected — it holds
+   the real key, gitignored).
+7. No real secret was ever committed. Nothing to rotate beyond the key
+   you already rotated (it appeared in this chat).
+
+## Part 5 (this round) — Final checks (PASS)
+- Full test suite: pytest tests -q -> 100 passed (includes all previous
+  phase tests + Part 2 diet/allergen tests + Part 4 security test +
+  Part 5 deploy test + UI redesign tests).
+- Eval harness deterministic mode: 40/41 pass (97.6%), 1 violation
+  (dataset-impossible intent 34), avg 10.0 tool calls, 296 ms, 0 tokens,
+  $0.00. README table regenerated.
+- scripts/check_deploy.py --api-url ... --mcp-url ...: 4/4 PASS against
+  local running stack (API health, eval token, MCP 401 without token,
+  MCP tools/list with token → 10 tools).
+- npm run build (web): compiles clean, TypeScript clean.
+- scripts/check_secrets.py: OK — no secrets found in tracked files.
+- Preview stack (ports 3000/8000/8001 + twiggy-pg) left running.
+- No push performed in this round (commits are local).
+- Real-LLM eval: re-running with fixed harness (profile in prompt,
+  auto-confirm preview, menu retry, menu-unavailable scoring) in
+  background; results to be appended to PROGRESS.md when complete.

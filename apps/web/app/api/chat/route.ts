@@ -179,11 +179,13 @@ export async function POST(req: Request) {
         },
       }));
 
-      // Preference memory (G2) + current cart state, fetched server-side
-      // so multi-turn edits ("make it two", "swap that") reference the
-      // real dish_ids instead of guessing from chat text.
+      // Preference memory (G2) + user profile + current cart, fetched
+      // server-side so the LLM knows the user's diet/allergens/city and
+      // multi-turn edits reference the real dish_ids instead of guessing
+      // from chat text.
       let usualText = "";
       let cartText = "";
+      let profileText = "";
       try {
         const apiBase =
           process.env.TWIGGY_API_URL ||
@@ -196,6 +198,14 @@ export async function POST(req: Request) {
         if (usualResp.ok) {
           const data: any = await usualResp.json();
           if (data?.usual?.suggestion_text) usualText = data.usual.suggestion_text;
+          const profile: any = data?.profile || {};
+          const bits: string[] = [];
+          if (profile.diet) bits.push(`diet: ${profile.diet}`);
+          if (profile.allergens?.length)
+            bits.push(`allergens: ${profile.allergens.join(", ")}`);
+          if (profile.city) bits.push(`city: ${profile.city}`);
+          if (profile.budget != null) bits.push(`budget: ₹${profile.budget}`);
+          if (bits.length) profileText = `\nUser profile: ${bits.join("; ")}.`;
         }
         const cartResp = await fetch(`${apiBase}/cart`, {
           headers: { Authorization: `Bearer ${bearer}` },
@@ -215,6 +225,7 @@ export async function POST(req: Request) {
       }
       const systemContent =
         SYSTEM_PROMPT +
+        profileText +
         (usualText
           ? `\n\nPreference memory: ${usualText} If the user asks for a recommendation, is vague, or says "my usual", suggest that dish (still preview and confirm before ordering).`
           : "") +

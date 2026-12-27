@@ -1,7 +1,8 @@
 "use client";
 
 import { Clock, Flame, Plus, Star, UtensilsCrossed } from "lucide-react";
-import type { MenuCard, RestaurantCard } from "./types";
+import { dishCompatibility, basicDietReason } from "../lib/guardrails";
+import type { MenuCard, RestaurantCard, UserProfile } from "./types";
 
 export function VegDot({ vegType }: { vegType?: string | null }) {
   if (vegType === "veg")
@@ -53,9 +54,11 @@ function SpiceLevel({ level }: { level?: number | null }) {
 export function RestaurantCards({
   results,
   onAdd,
+  profile,
 }: {
   results: RestaurantCard[];
   onAdd: (dishId: string, name?: string | null) => void;
+  profile: UserProfile | null;
 }) {
   if (!results.length) return null;
   return (
@@ -102,24 +105,45 @@ export function RestaurantCards({
               </p>
               {(r.dish_preview || []).length > 0 && (
                 <ul className="mt-2 space-y-1.5 border-t border-dashed border-stone-200 pt-2 dark:border-stone-700">
-                  {r.dish_preview!.map((d) => (
-                    <li key={d.id} className="flex items-center gap-1.5 text-xs">
-                      <VegDot vegType={d.veg_type} />
-                      <span className="min-w-0 flex-1 truncate text-stone-700 dark:text-stone-200">
-                        {d.name || d.id}
-                      </span>
-                      <span className="font-semibold text-stone-900 dark:text-white">₹{d.price}</span>
-                      <button
-                        type="button"
-                        disabled={r.is_open === false}
-                        onClick={() => onAdd(d.id, d.name)}
-                        aria-label={`Add ${d.name || d.id} to cart`}
-                        className="flex min-h-[36px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg bg-orange-600 px-2 text-xs font-bold text-white hover:bg-orange-700 disabled:opacity-40"
-                      >
-                        <Plus className="h-3.5 w-3.5" aria-hidden /> Add
-                      </button>
-                    </li>
-                  ))}
+                  {(r.dish_preview || [])
+                    .filter((d) => basicDietReason(d.veg_type, profile?.diet) == null)
+                    .map((d) => {
+                      const compatible = basicDietReason(d.veg_type, profile?.diet);
+                      return (
+                        <li key={d.id} className="flex items-center gap-1.5 text-xs">
+                          <VegDot vegType={d.veg_type} />
+                          <span className="min-w-0 flex-1 truncate text-stone-700 dark:text-stone-200">
+                            {d.name || d.id}
+                          </span>
+                          <span className="font-semibold text-stone-900 dark:text-white">₹{d.price}</span>
+                          {compatible.ok ? null : (
+                            <span
+                              className="ml-1 inline-flex items-center gap-1 rounded-[3px] border border-red-500 px-1.5 py-0.5 text-[10px] font-bold text-red-700 bg-red-50 dark:border-red-400 dark:text-red-400 dark:bg-red-950/40"
+                              title={compatible.reasons.join("; ")}
+                            >
+                              {compatible.reasons.join("; ")}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            disabled={r.is_open === false || !compatible.ok}
+                            onClick={() => onAdd(d.id, d.name)}
+                            aria-label={
+                              compatible.ok
+                                ? `Add ${d.name || d.id} to cart`
+                                : `Cannot add ${d.name || d.id}: ${compatible.reasons.join("; ")}`
+                            }
+                            className="flex min-h-[36px] min-w-[44px] items-center justify-center gap-0.5 rounded-lg px-2 text-xs font-bold text-white"
+                            style={{
+                              backgroundColor:
+                                compatible.ok && r.is_open !== false ? "#ea580c" : "#9ca3af",
+                            }}
+                          >
+                            <Plus className="h-3.5 w-3.5" aria-hidden /> Add
+                          </button>
+                        </li>
+                      );
+                    })}
                 </ul>
               )}
             </div>
@@ -133,9 +157,11 @@ export function RestaurantCards({
 export function DishCards({
   menu,
   onAdd,
+  profile,
 }: {
   menu: MenuCard;
   onAdd: (dishId: string, name?: string | null) => void;
+  profile: UserProfile | null;
 }) {
   const dishes = menu.dishes.slice(0, 6);
   if (!dishes.length) return null;
@@ -147,11 +173,17 @@ export function DishCards({
         {r.cuisine ? <span className="font-normal text-stone-500"> · {r.cuisine}</span> : null}
       </h3>
       <div className="grid gap-2 sm:grid-cols-2">
-        {dishes.map((d) => (
-          <article
-            key={d.id}
-            className="flex items-center gap-2.5 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm dark:border-stone-800 dark:bg-stone-900"
-          >
+        {dishes.map((d) => {
+          const compat = dishCompatibility({
+            dish: d,
+            diet: profile?.diet,
+            userAllergens: profile?.allergens,
+          });
+          return (
+            <article
+              key={d.id}
+              className="flex items-center gap-2.5 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm dark:border-stone-800 dark:bg-stone-900"
+            >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-700 dark:bg-stone-800" aria-hidden>
               <UtensilsCrossed className="h-5 w-5" />
             </span>
@@ -159,6 +191,24 @@ export function DishCards({
               <p className="flex items-center gap-1.5 text-sm font-semibold text-stone-900 dark:text-white">
                 <VegDot vegType={d.veg_type} />
                 <span className="truncate">{d.name || d.id}</span>
+                {(() => {
+                  const compat = dishCompatibility({
+                    dish: d,
+                    diet: profile?.diet,
+                    userAllergens: profile?.allergens,
+                  });
+                  if (!compat.ok) {
+                    return (
+                      <span
+                        className="ml-1 inline-flex items-center gap-1 rounded-[3px] border border-red-500 px-1.5 py-0.5 text-[10px] font-bold text-red-700 bg-red-50 dark:border-red-400 dark:text-red-400 dark:bg-red-950/40"
+                        title={compat.reasons.join("; ")}
+                      >
+                        {compat.reasons.join("; ")}
+                      </span>
+                    );
+                  }
+                  return null;
+                })()}
               </p>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-stone-500 dark:text-stone-400">
                 <span className="font-bold text-stone-800 dark:text-stone-100">₹{d.price}</span>
@@ -172,15 +222,24 @@ export function DishCards({
             </div>
             <button
               type="button"
-              disabled={r.is_open === false}
+              disabled={r.is_open === false || !compat.ok}
               onClick={() => onAdd(d.id, d.name)}
-              aria-label={`Add ${d.name || d.id} to cart`}
-              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-0.5 rounded-lg bg-orange-600 px-2.5 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-40"
+              aria-label={
+                compat.ok
+                  ? `Add ${d.name || d.id} to cart`
+                  : `Cannot add ${d.name || d.id}: ${compat.reasons.join("; ")}`
+              }
+              className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-0.5 rounded-lg px-2.5 text-sm font-bold text-white"
+              style={{
+                backgroundColor: compat.ok && r.is_open !== false ? "#ea580c" : "#9ca3af",
+              }}
             >
               <Plus className="h-4 w-4" aria-hidden /> Add
             </button>
           </article>
-        ))}
+        )
+        }
+      )}
       </div>
     </section>
   );

@@ -116,6 +116,15 @@ Handling: the raw text is stored in the database (data at rest), but it
 - `tests/test_part2_data_audit.py` proves all of the above for R023,
   R058, and R118.
 
+### Duplicate dishes in the dataset
+
+A small number of restaurants list the same dish at the same price more
+than once (for example R004 lists "Hyderabadi Chicken Biryani (Large)"
+at ₹286 as both D0089 and D0092; R044 lists it as D1095). These
+duplicates come from the dataset as provided. The data was loaded
+**as-is**: no records were deduplicated and no IDs were changed
+(`R001`..`R120`, `D0001`..`D3000` are preserved exactly).
+
 ## "No Hyderabad dessert under ₹150" — verification
 
 Claim from Phase 7: eval intent 34 (`a dessert under 150`, Hyderabad,
