@@ -531,43 +531,55 @@ export default function Home() {
   }
 
   // ---- live tracking stream (G3) ----
+  // Auto-reconnects if the stream drops (e.g. the serverless function
+  // duration limit cuts a long-lived SSE connection). The server always
+  // emits the current status first on (re)connect, so resuming is safe
+  // and duplicate statuses are de-duplicated via lastStatus.
   useEffect(() => {
     if (!order?.id || !token) return;
     if (order.status === "DELIVERED" || order.status === "CANCELLED") return;
     const ctrl = new AbortController();
     let lastStatus = order.status;
     (async () => {
-      try {
-        const res = await fetch(`${API_BASE}/orders/${order.id}/events`, {
-          headers: { Authorization: `Bearer ${token}` },
-          signal: ctrl.signal,
-        });
-        if (!res.ok || !res.body) return;
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            try {
-              const ev = JSON.parse(line.slice(6));
-              if (ev.type === "order_status" && ev.status && ev.status !== lastStatus) {
-                lastStatus = ev.status;
-                setOrder((prev: Order | null) => (prev ? { ...prev, status: ev.status } : prev));
-                pushTrace("track_order (live)", `order_id=${ev.order_id}`, `status → ${ev.status}`);
+      let attempts = 0;
+      while (!ctrl.signal.aborted && attempts < 60) {
+        try {
+          const res = await fetch(`${API_BASE}/orders/${order.id}/events`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: ctrl.signal,
+          });
+          if (!res.ok || !res.body) throw new Error(`events ${res.status}`);
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.startsWith("data: ")) continue;
+              try {
+                const ev = JSON.parse(line.slice(6));
+                if (ev.type === "order_status" && ev.status && ev.status !== lastStatus) {
+                  lastStatus = ev.status;
+                  setOrder((prev: Order | null) => (prev ? { ...prev, status: ev.status } : prev));
+                  pushTrace("track_order (live)", `order_id=${ev.order_id}`, `status → ${ev.status}`);
+                }
+              } catch {
+                /* ignore partial lines */
               }
-            } catch {
-              /* ignore partial lines */
             }
           }
+          if (lastStatus === "DELIVERED" || lastStatus === "CANCELLED") break;
+        } catch {
+          if (ctrl.signal.aborted) break;
+          /* stream dropped (e.g. function duration limit) — reconnect below */
         }
-      } catch {
-        /* stream aborted or finished */
+        attempts += 1;
+        if (lastStatus === "DELIVERED" || lastStatus === "CANCELLED") break;
+        await new Promise((r) => setTimeout(r, 1000));
       }
     })();
     return () => ctrl.abort();

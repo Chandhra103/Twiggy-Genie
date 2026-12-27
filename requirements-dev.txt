@@ -1,0 +1,4 @@
+# Development/test-only dependencies (not installed in production deploys).
+-r requirements.txt
+pytest
+httpx2

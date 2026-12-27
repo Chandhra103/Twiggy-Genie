@@ -1,0 +1,11 @@
+.git
+.venv
+venv
+**/node_modules
+**/.next
+docs/screenshots
+*.log
+*.pyc
+__pycache__
+.vscode
+.idea

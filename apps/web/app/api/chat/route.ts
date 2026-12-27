@@ -163,7 +163,11 @@ export async function POST(req: Request) {
       const userConfirmed = AFFIRMATIVE.test(lastUserText);
 
       // --- connect to the MCP server with the caller's token -------------
-      const mcpUrl = process.env.MCP_URL || "http://127.0.0.1:8001/mcp";
+      // MCP_URL may be a full endpoint (http://host:8001/mcp) or a service
+      // binding base URL (Vercel injects the twiggy-api base URL); append
+      // /mcp when the path does not already end with it.
+      const mcpBase = (process.env.MCP_URL || "http://127.0.0.1:8001/mcp").replace(/\/$/, "");
+      const mcpUrl = mcpBase.endsWith("/mcp") ? mcpBase : `${mcpBase}/mcp`;
       mcpClient = new Client({ name: "twiggy-genie-web", version: "0.1.0" });
       const transport = new StreamableHTTPClientTransport(new URL(mcpUrl), {
         requestInit: { headers: { Authorization: `Bearer ${bearer}` } },

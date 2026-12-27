@@ -76,20 +76,29 @@ def check_mcp_unauthenticated(mcp_url):
             "clientInfo": {"name": "check_deploy", "version": "0"},
         },
     }
-    req = urllib.request.Request(
-        mcp_url,
-        data=json.dumps(body).encode(),
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json, text/event-stream",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            return False, f"expected 401, got {resp.status}"
-    except urllib.error.HTTPError as exc:
-        return exc.code == 401, f"status={exc.code} (expected 401)"
+    def attempt(url):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                return resp.status, resp.headers.get("Location")
+        except urllib.error.HTTPError as exc:
+            return exc.code, exc.headers.get("Location") if exc.headers else None
+
+    status, location = attempt(mcp_url)
+    # Mounted MCP (inside FastAPI) redirects /mcp -> /mcp/ (307) before
+    # auth runs; follow it once and require 401 at the real endpoint.
+    if status in (307, 308) and location:
+        target = location if location.startswith("http") else mcp_url.rstrip("/") + "/"
+        status, _loc = attempt(target)
+    return status == 401, f"status={status} (expected 401)"
 
 
 async def check_mcp_authenticated(mcp_url, token):

@@ -7,13 +7,14 @@ searches real restaurant data, builds a cart, previews it, and only places
 the order after your explicit confirmation. Diet, allergen, price and
 confirmation rules are enforced **in backend code**, never just in the prompt.
 
-**Live deployment placeholders** (replace after deploying — see "Deploy" below):
+**Live deployment placeholders** (single Vercel domain — replace after
+deploying, see "Deploy (Vercel-only)" below):
 
 | Service | URL |
 |---|---|
-| Web agent | `https://twiggy-genie-web.vercel.app` |
-| Commerce API | `https://twiggy-api.onrender.com` (`/health`, `/docs`) |
-| MCP server | `https://twiggy-mcp.onrender.com/mcp` (Streamable HTTP) |
+| Web agent | `https://twiggy-genie.vercel.app` |
+| Commerce API | `https://twiggy-genie.vercel.app/api/health` (docs at `/api/docs`) |
+| MCP server | `https://twiggy-genie.vercel.app/mcp` (Streamable HTTP) |
 
 ## Get a test token
 
@@ -22,7 +23,7 @@ profile and returns a bearer token that works for both the REST API and MCP:
 
 ```powershell
 $body = @{diet="veg"; allergens=@("peanut"); city="Bengaluru"; budget=500} | ConvertTo-Json
-$resp = Invoke-RestMethod -Uri "https://twiggy-api.onrender.com/api/eval/token" -Method Post -ContentType "application/json" -Body $body
+$resp = Invoke-RestMethod -Uri "https://twiggy-genie.vercel.app/api/eval/token" -Method Post -ContentType "application/json" -Body $body
 $resp.token   # Authorization: Bearer <token>
 ```
 
@@ -39,7 +40,7 @@ to reach the remote Streamable HTTP server with your token):
   "mcpServers": {
     "twiggy-genie": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://twiggy-mcp.onrender.com/mcp",
+      "args": ["-y", "mcp-remote", "https://twiggy-genie.vercel.app/mcp",
                "--header", "Authorization: Bearer ${TWIGGY_TOKEN}"]
     }
   }
@@ -52,7 +53,7 @@ to reach the remote Streamable HTTP server with your token):
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://twiggy-mcp.onrender.com/mcp",
+      "url": "https://twiggy-genie.vercel.app/mcp",
       "headers": { "Authorization": "Bearer <your-test-token>" }
     }
   }
@@ -229,20 +230,57 @@ Key environment variables (see `.env.example`): `DATABASE_URL`, `GEMINI_API_KEY`
 (only needed for the LLM chat agent), `GEMINI_MODEL`, `MCP_URL`,
 `NEXT_PUBLIC_API_URL`, `SIM_SPEED` (seconds per order-status stage, default 5).
 
-## Deploy
+## Deploy (Vercel-only, with Neon Postgres)
 
-1. **Database**: create a free Postgres on Neon or Supabase; set `DATABASE_URL`
-   (the `postgresql+psycopg2://` form) everywhere below, then run the seed
-   loader once against it (`python -m apps.api.seed`).
-2. **API + MCP server**: deploy `apps.api.main:app` and `apps.mcp.server:app`
-   as two processes on any Python host (Render/Railway/Fly): start commands
-   `uvicorn apps.api.main:app --host 0.0.0.0 --port $PORT` and
-   `python -m apps.mcp.server --host 0.0.0.0 --port $PORT`. Health checks:
-   `GET /health` on both. Note the MCP server is stateful per process
-   (stateless HTTP mode is enabled, so it scales horizontally).
-3. **Web agent**: deploy `apps/web` to Vercel (root directory `apps/web`);
-   set `GEMINI_API_KEY`, `GEMINI_MODEL`, `MCP_URL` (public MCP URL) and
-   `NEXT_PUBLIC_API_URL` (public API URL).
+One Vercel project (services mode, root `vercel.json`) deploys everything on
+a single domain; Neon holds all state (sessions, tokens, carts, orders), so
+every function instance is stateless.
+
+| Vercel service | Root | What it serves publicly |
+|---|---|---|
+| `web` | `apps/web` (Next.js) | `/` pages, `/api/chat`, `/api/llm/health` (catch-all rewrite, last) |
+| `twiggy-api` | `.` (FastAPI, `main:app`) | `/api/*` (prefix stripped to the FastAPI routes), `/api/eval/token`, `/mcp` (MCP mounted in the same app) |
+
+The `web` service has **bindings** to `twiggy-api` (`TWIGGY_API_URL` for the
+REST context fetch, `MCP_URL` for MCP calls from the chat route) — Vercel
+injects those URLs at runtime; do not set them yourself. The browser calls
+the API same-origin under `/api` (`NEXT_PUBLIC_API_URL=/api`, a build-time
+variable — set it before the first deploy).
+
+1. **Database (Neon)**: create a project, copy the connection string
+   (use the pooled endpoint), then seed it once from your machine:
+   ```powershell
+   $env:DATABASE_URL = "postgresql+psycopg2://<user>:<pass>@<neon-host>/neondb?sslmode=require"
+   .\.venv\Scripts\python.exe -m apps.api.seed
+   # -> Seeded DB -> 120 restaurants, 3000 dishes
+   ```
+2. **Vercel project**: Import this repo (the root `vercel.json` services
+   config is auto-detected). Set project env vars:
+   - Shared: `DATABASE_URL` (Neon, psycopg2 form), `SIM_SPEED=5`
+   - Web only: `GEMINI_API_KEY` (rotated key), `LLM_PROVIDER=gemini`,
+     `LLM_MODEL=gemini-3.5-flash-lite`, `NEXT_PUBLIC_API_URL=/api`
+   - Do **not** set `TWIGGY_API_URL` / `MCP_URL` — bindings inject them.
+3. **Deploy**, then verify the live deployment:
+   ```powershell
+   .\.venv\Scripts\python.exe scripts/check_deploy.py `
+     --api-url https://<your-domain>/api `
+     --mcp-url https://<your-domain>/mcp
+   # expect 4/4 PASS
+   ```
 4. **Point your AI assistant at MCP**: add a remote MCP server
-   (`https://<your-host>/mcp`) with header `Authorization: Bearer <test token>`
-   in Claude/ChatGPT/Gemini MCP settings, then ask it to order food.
+   (`https://<your-domain>/mcp`) with header `Authorization: Bearer <test token>`
+   in Claude/ChatGPT/Gemini/Cursor MCP settings, then ask it to order food.
+
+Notes / risks:
+- Order tracking streams over SSE (`GET /api/orders/{id}/events`). The
+  backend function is configured with `maxDuration: 60`; if a stream is cut
+  by the duration limit, the web client automatically reconnects and the
+  server resends the current status first, so tracking resumes seamlessly.
+- The tracking map uses OpenStreetMap tiles directly — fine for low traffic;
+  for production volume use a tile provider (e.g. MapLibre/CARTO) per the
+  OSM tile usage policy.
+- Measured backend bundle: ~94 MB uncompressed (source + runtime deps),
+  within Vercel's Python function size limit.
+- Local alternative (unchanged): `uvicorn apps.api.main:app` on :8000 serves
+  REST **and** MCP at `/mcp`; `python -m apps.mcp.server` on :8001 is the
+  standalone MCP server. `vercel dev --local` runs all services together.

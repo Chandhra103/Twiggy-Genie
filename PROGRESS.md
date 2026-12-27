@@ -657,3 +657,61 @@ Commit: `7f5cd6b` UI: real images, motion, tracking map, deploy ready.
 - Real-LLM eval: re-running with fixed harness (profile in prompt,
   auto-confirm preview, menu retry, menu-unavailable scoring) in
   background; results to be appended to PROGRESS.md when complete.
+
+
+## Vercel-only deployment (branch `vercel-only`) — PASS
+Goal: whole project on Vercel (one project, Services topology) + Neon DB.
+
+Built:
+- Single FastAPI app now mounts the MCP Streamable HTTP server at `/mcp`
+  (stateless, bearer auth, all 10 tools incl. cart-edit tools). The MCP
+  session manager lifecycle is run from the FastAPI lifespan via a
+  delegating mount; on lifespan re-entry (run() is once-per-instance) a
+  fresh `create_mcp_server()` instance is created. Standalone MCP server
+  (`python -m apps.mcp.server`, :8001) works unchanged (factory refactor).
+  SDK DNS-rebinding host check disabled (allowed_hosts=["*"] does not
+  match host:port in this SDK); bearer auth remains mandatory.
+- Root `main.py` entrypoint (`from apps.api.main import app`) +
+  `vercel.json` services: `web` (Next.js, apps/web, bindings TWIGGY_API_URL
+  and MCP_URL -> twiggy-api) and `twiggy-api` (FastAPI, root ".",
+  entrypoint main:app, maxDuration 60, /api prefix-strip request.path
+  transform). Rewrites: /api/chat + /api/llm/health -> web first,
+  /api/eval/token -> twiggy-api (no strip), /api/:path* -> twiggy-api
+  (stripped), /mcp(.*) -> twiggy-api, /(.*) -> web. Old apps/web/vercel.json
+  removed; root .vercelignore added.
+- Web env reconciliation: browser API base from NEXT_PUBLIC_API_URL
+  (set /api on Vercel); OrderHistoryPage/RestaurantListPage no longer
+  hardcode 127.0.0.1:8000; chat route MCP_URL accepts a binding base URL
+  and appends /mcp when needed; TWIGGY_API_URL binding used for REST
+  context fetch at runtime.
+- Stateless audit: sessions/tokens/cart/orders all in Postgres; no
+  in-memory caches (only static constant dicts). MCP stateless_http=True.
+- SSE tracking: backend `maxDuration: 60` configured; client now
+  auto-reconnects (up to 60 attempts, 1s backoff) and the server resends
+  current status first on reconnect, so duration cuts resume cleanly.
+- Bundle: runtime requirements split (pytest/httpx2 -> requirements-dev.txt).
+  Measured staged bundle (source + runtime deps): ~93.6 MB uncompressed
+  (source 1.9 MB + deps 91.7 MB), within Vercel Python limits.
+- `vercel dev --local` attempt on this Windows box failed with EPERM
+  symlink errors in the Vercel CLI cache (environment limitation, not
+  config). Equivalent verification: uvicorn API (mounted MCP) + standalone
+  MCP + built web, `scripts/check_deploy.py` **4/4 PASS for both**
+  mounted (:8000/mcp) and standalone (:8001) topologies; MCP returns 401
+  without a token in both.
+
+Tests: `pytest tests -q` → **104 passed** (incl. new
+`tests/test_vercel_mount.py`: mounted initialize/tools-list/view_cart,
+401 unauthenticated, entrypoint identity, vercel.json structure,
+requirements split; test_part5_deploy updated to services topology).
+`npm run build` clean. Preview stack restarted healthy (3000/8000/8001).
+
+Risks / notes:
+- Vercel Hobby function duration cap may be below the configured 60s;
+  SSE client reconnection covers cuts.
+- Mounted /mcp answers /mcp with a 307 redirect to /mcp/ (Starlette
+  mount); MCP SDK clients follow it (verified), naive clients should
+  use the trailing-slash URL or follow redirects.
+- Transport-security host checks disabled at SDK level; bearer auth is
+  the enforcement layer. Keep tokens secret and rotate the Gemini key.
+- Free-tier LLM quotas still apply to /api/chat (see Part 3).
+

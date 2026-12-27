@@ -1,0 +1,54 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "twiggy-api",
+          "format": "url",
+          "env": "TWIGGY_API_URL"
+        },
+        {
+          "type": "service",
+          "service": "twiggy-api",
+          "format": "url",
+          "env": "MCP_URL"
+        }
+      ]
+    },
+    "twiggy-api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "buildCommand": "pip install -r requirements.txt",
+      "functions": {
+        "**/*.py": {
+          "maxDuration": 60
+        }
+      },
+      "routes": [
+        {
+          "src": "/api/(.*)",
+          "transforms": [
+            {
+              "type": "request.path",
+              "op": "set",
+              "args": "/$1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/chat", "destination": { "service": "web" } },
+    { "source": "/api/llm/health", "destination": { "service": "web" } },
+    { "source": "/api/eval/token", "destination": { "service": "twiggy-api" } },
+    { "source": "/api/:path*", "destination": { "service": "twiggy-api", "path": "/:path*" } },
+    { "source": "/mcp(.*)", "destination": { "service": "twiggy-api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

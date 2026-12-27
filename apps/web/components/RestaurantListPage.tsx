@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, Filter, Search, Star, UtensilsCrossed } from "lucide-react";
 import type { RestaurantCard } from "./types";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function RestaurantListPage({
   token,
   onAdd,
@@ -36,7 +38,7 @@ export default function RestaurantListPage({
         if (filters.minRating > 0) params.set("min_rating", filters.minRating.toString());
         if (filters.maxEta) params.set("max_eta", filters.maxEta.toString());
 
-        const res = await fetch(`http://127.0.0.1:8000/restaurants?${params}`, {
+        const res = await fetch(`${API_BASE}/restaurants?${params}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {

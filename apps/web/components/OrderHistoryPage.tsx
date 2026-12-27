@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Clock, ShoppingBag } from "lucide-react";
 import type { Order } from "./types";
 
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+
 export default function OrderHistoryPage({ token }: { token: string }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -13,7 +15,7 @@ export default function OrderHistoryPage({ token }: { token: string }) {
     if (!token) return;
     (async () => {
       try {
-        const res = await fetch("http://127.0.0.1:8000/orders", {
+        const res = await fetch(`${API_BASE}/orders`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (res.ok) {
@@ -29,8 +31,6 @@ export default function OrderHistoryPage({ token }: { token: string }) {
       }
     })();
   }, [token]);
-
-  const API_BASE = "http://127.0.0.1:8000";
 
   return (
     <section className="flex flex-col h-full min-h-0">

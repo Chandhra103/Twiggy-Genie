@@ -22,9 +22,14 @@ def test_render_blueprint_has_two_services_with_env():
 
 
 def test_vercel_json_valid():
-    data = json.loads((ROOT / "apps" / "web" / "vercel.json").read_text(encoding="utf-8"))
-    assert data["framework"] == "nextjs"
-    assert "npm run build" in data["buildCommand"]
+    # Root services-mode config (web + twiggy-api); see test_vercel_mount.py
+    # for the full structural assertions.
+    data = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert data["services"]["web"]["framework"] == "nextjs"
+    assert data["services"]["web"]["root"] == "apps/web"
+    assert data["services"]["twiggy-api"]["entrypoint"] == "main:app"
+    # The old single-service apps/web/vercel.json is superseded.
+    assert not (ROOT / "apps" / "web" / "vercel.json").exists()
 
 
 def test_cors_reads_allowed_origins_env():
@@ -45,7 +50,7 @@ def test_check_deploy_script_covers_required_checks():
 def test_readme_top_section():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     top = text.split("## Build phases")[0]
-    assert "twiggy-mcp.onrender.com/mcp" in top  # MCP live placeholder
+    assert "twiggy-genie.vercel.app/mcp" in top  # MCP live placeholder (single domain)
     assert "Claude Desktop" in top
     assert "Cursor" in top
     assert "MCP Inspector" in top
