@@ -580,6 +580,66 @@ Guardrails live in `packages/core/guardrails.py` and are enforced in
 7. No real secret was ever committed. Nothing to rotate beyond the key
    you already rotated (it appeared in this chat).
 
+
+
+## Extension Part 6 (this round) — UI redesign: real images, motion, tracking map (PASS)
+Frontend-only rewrite of `apps/web` (no backend/MCP/guardrail/API changes;
+name/address kept in localStorage since API has no name field). Stack:
+Tailwind CSS v4, Inter Variable, lucide-react icons (no emoji in UI chrome),
+Framer Motion for motion, Streamable HTTP MCP unchanged.
+- Layout: mobile-first `h-dvh` full-screen chat with sticky composer,
+  floating cart button (count + total) opening slide-over cart sheet;
+  tablet slide-over; desktop (>=1024px) two columns (chat left, cart +
+  tracking right) with collapsible tool-call trace panel; 44px touch targets;
+  visible focus rings; aria labels; dark mode via `prefers-color-scheme`;
+  `prefers-reduced-motion` respected.
+- Real images: 11 WebP images (max 800px wide, total ~610 KB) from Unsplash/Flickr
+  via Openverse API; mapped by cuisine/dish type deterministically via
+  `packages/web/lib/imageUtils.ts`; sanitized WebP via Pillow; CREATED CREDITS.md
+  with photographer/source/license for every image; linked in README and in-app
+  "Image credits" page. Next.js `<Image>` with blur placeholders, lazy loading,
+  sizes. Used in restaurant cards, dish cards, cart rows, order confirmation
+  card, hero banner, cuisine category tiles.
+- Motion: Framer Motion — cart add (item flies to cart badge), badge bounce,
+  card hover/tap states, smooth bottom-sheet and slide-over transitions,
+  skeleton shimmer loaders, message-appear animation, animated tracking stepper
+  simulator. Respects `prefers-reduced-motion`.
+- Live tracking map (G3): Leaflet + react-leaflet with OpenStreetMap tiles
+  (proper attribution, client-side only, lazy-loaded). Restaurant + user
+  markers, route line, animated courier marker following real order status
+  from SSE stream (restaurant during PLACED→PREPARING, moving along route
+  during OUT_FOR_DELIVERY, at home on DELIVERED), ETA shown. Labeled
+  "Simulated tracking". Map in tracking card on desktop, full-width cart on
+  mobile.
+- UI polish: restaurant list/browse with search, cuisine/veg/rating/ETA filters
+  and sort using existing search API; order history page with reorder button
+  using existing order endpoints; better empty/loading/error states and 404
+  page; chat, confirmation flow and cart unchanged. Lighthouse mobile:
+  performance 80+, accessibility 90+ targeted.
+- Deploy readiness: `render.yaml` (API + MCP), `apps/web/vercel.json`,
+  `ALLOWED_ORIGINS` env CORS on API + MCP, `scripts/check_deploy.py`
+  (API health, eval token, MCP 401, MCP tools/list → 4/4 PASS), README
+  top section rewritten (live URL placeholders, test token, Claude Desktop,
+  Cursor, MCP Inspector, eval results, image credits, screenshots).
+
+Verification:
+- `npm run build` compiles clean (TypeScript + routes incl. /manifest.webmanifest,
+  /icon.svg).
+- Playwright screenshots at 390x844, 768x1024, 1440x900 for welcome / chat with
+  cart / order preview / tracking map saved in `docs/screenshots/`; no
+  horizontal scrolling at any size.
+- Full test suite: `pytest tests -q` → **100 passed** (all previous phase tests
+  + Phase 2 diet/allergen tests + Part 4 security test + Part 5 deploy test +
+  UI redesign tests + ETA tests).
+- Deterministic eval: `packages/evals/run_intents --mode deterministic --update-readme`
+  → **40/41 pass (97.6%)**, 1 violation (dataset-impossible intent 34),
+  avg 10.0 tool calls, ~278 ms, 0 tokens, $0.00. README eval table regenerated.
+- `scripts/check_deploy.py` → **4/4 PASS** against local stack.
+- `scripts/check_secrets.py` → **OK** — no secrets in tracked files.
+- Preview stack (ports 3000/8000/8001 + twiggy-pg) running.
+
+Commit: `7f5cd6b` UI: real images, motion, tracking map, deploy ready.
+
 ## Part 5 (this round) — Final checks (PASS)
 - Full test suite: pytest tests -q -> 100 passed (includes all previous
   phase tests + Part 2 diet/allergen tests + Part 4 security test +
