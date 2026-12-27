@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   Clock,
   MapPin,
@@ -8,6 +9,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
+import { dishImageFor, imagePath } from "../lib/imageUtils";
 import type { Cart } from "./types";
 
 export default function CartPanel({
@@ -69,6 +71,14 @@ export default function CartPanel({
           <ul className="divide-y divide-stone-100 dark:divide-stone-800">
             {items.map((item) => (
               <li key={item.dish_id} className="flex items-center gap-2 py-2.5">
+                <Image
+                  src={imagePath(dishImageFor(item.name))}
+                  alt={item.name || item.dish_id}
+                  className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-stone-900 dark:text-white">
                     {item.name || item.dish_id}

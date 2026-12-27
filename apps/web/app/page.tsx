@@ -1,12 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  Clock,
   RotateCcw,
   Send,
   ShoppingBag,
   Square,
+  User,
   WifiOff,
   X,
 } from "lucide-react";
@@ -14,11 +16,14 @@ import AuthCard, { type SignupForm } from "../components/AuthCard";
 import CartPanel from "../components/CartPanel";
 import ConfirmationCard from "../components/ConfirmationCard";
 import { DishCards, RestaurantCards } from "../components/Cards";
+import OrderHistoryPage from "../components/OrderHistoryPage";
+import RestaurantListPage from "../components/RestaurantListPage";
 import ToolTrace from "../components/ToolTrace";
 import TopBar from "../components/TopBar";
 import TrackingStepper from "../components/TrackingStepper";
 import type {
   Cart,
+  CartItem,
   MenuCard,
   Order,
   PendingPreview,
@@ -39,6 +44,8 @@ const QUICK_PROMPTS = [
 
 const WELCOME =
   "Hi, I'm Genie. Tell me what you're craving (cuisine, budget, diet, allergens) and I'll build your cart. I'll always show a preview and wait for your yes before ordering.";
+
+type Tab = "chat" | "restaurants" | "orders";
 
 export default function Home() {
   const [token, setToken] = useState("");
@@ -62,6 +69,7 @@ export default function Home() {
   const [online, setOnline] = useState(true);
   const [cartOpen, setCartOpen] = useState(false);
   const [usualText, setUsualText] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("chat");
   const [searchCards, setSearchCards] = useState<RestaurantCard[]>([]);
   const [menuCard, setMenuCard] = useState<MenuCard | null>(null);
   const [restaurantNames, setRestaurantNames] = useState<Record<string, string>>({});
@@ -102,7 +110,7 @@ export default function Home() {
   useEffect(() => {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, trace, pendingPreview, searchCards, menuCard]);
+  }, [messages, trace, pendingPreview]);
 
   function saveToken(next: string) {
     setToken(next);
@@ -130,6 +138,7 @@ export default function Home() {
     setUsualText(null);
     setBanner(null);
     setCartOpen(false);
+    setTab("chat");
   }
 
   // On token: load cart + latest order (tracking resumption) + usual.
@@ -409,7 +418,7 @@ export default function Home() {
     abortRef.current?.abort();
   }
 
-  function onSubmit(e: FormEvent) {
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     void send();
   }
@@ -549,7 +558,7 @@ export default function Home() {
               const ev = JSON.parse(line.slice(6));
               if (ev.type === "order_status" && ev.status && ev.status !== lastStatus) {
                 lastStatus = ev.status;
-                setOrder((prev) => (prev ? { ...prev, status: ev.status } : prev));
+                setOrder((prev: Order | null) => (prev ? { ...prev, status: ev.status } : prev));
                 pushTrace("track_order (live)", `order_id=${ev.order_id}`, `status → ${ev.status}`);
               }
             } catch {
@@ -565,8 +574,8 @@ export default function Home() {
   }, [order?.id, token]);
 
   const cartItems = cart?.items || [];
-  const cartCount = cartItems.reduce((s, i) => s + i.qty, 0);
-  const cartTotal = cart?.total ?? cartItems.reduce((s, i) => s + i.line_total, 0);
+  const cartCount = cartItems.reduce((s: number, i: CartItem) => s + i.qty, 0);
+  const cartTotal = cart?.total ?? cartItems.reduce((s: number, i: CartItem) => s + i.line_total, 0);
   const restaurantName = cart?.restaurant_id
     ? restaurantNames[cart.restaurant_id] || cart.restaurant_id
     : null;
@@ -647,145 +656,194 @@ export default function Home() {
           </div>
         </main>
       ) : (
-        <div className="mx-auto flex w-full max-w-[1440px] flex-1 min-h-0 lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
-          {/* Chat column */}
-          <section className="flex min-h-0 min-w-0 flex-col" aria-label="Genie chat">
-            <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
-              {messages.map((m, i) => (
-                <div
-                  key={i}
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-base leading-relaxed shadow-sm sm:max-w-[78%] ${
-                    m.role === "user"
-                      ? "ml-auto bg-orange-600 text-white"
-                      : "bg-white text-stone-800 dark:bg-stone-900 dark:text-stone-100"
-                  } animate-fade-slide`}
-                >
-                  <span className="sr-only">{m.role === "user" ? "You: " : "Genie: "}</span>
-                  <span className="whitespace-pre-wrap">{m.content}</span>
-                </div>
-              ))}
+        <div className="flex flex-col h-full w-full max-w-[1440px] mx-auto lg:grid lg:grid-cols-[1fr_360px]">
+          {/* Top navigation tabs */}
+          <nav className="flex w-full bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-700">
+            <div className="flex w-full max-w-[1440px] mx-auto px-4">
+              <button
+                onClick={() => setTab("chat")}
+                className={`flex-1 py-3 text-sm font-medium border-b-2 ${
+                  tab === "chat"
+                    ? "border-orange-600 text-orange-600 dark:text-orange-400"
+                    : "text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                }`}
+              >
+                Chat
+              </button>
+              <button
+                onClick={() => setTab("restaurants")}
+                className={`flex-1 py-3 text-sm font-medium border-b-2 ${
+                  tab === "restaurants"
+                    ? "border-orange-600 text-orange-600 dark:text-orange-400"
+                    : "text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                }`}
+              >
+                Restaurants
+              </button>
+              <button
+                onClick={() => setTab("orders")}
+                className={`flex-1 py-3 text-sm font-medium border-b-2 ${
+                  tab === "orders"
+                    ? "border-orange-600 text-orange-600 dark:text-orange-400"
+                    : "text-stone-500 dark:text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                }`}
+              >
+                Orders
+              </button>
+            </div>
+          </nav>
 
-              {busy && !streaming && (
-                <div className="flex items-center gap-1.5 rounded-2xl bg-white px-4 py-3 shadow-sm w-fit dark:bg-stone-900" aria-label="Genie is typing">
-                  {[0, 1, 2].map((i) => (
-                    <span key={i} className="typing-dot h-2 w-2 rounded-full bg-orange-500" />
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 lg:p-6">
+            {tab === "chat" && (
+              <div className="flex flex-col h-full">
+                <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto px-3 py-4 sm:px-4">
+                  {messages.map((m, i) => (
+                    <div
+                      key={i}
+                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-base leading-relaxed shadow-sm sm:max-w-[78%] ${
+                        m.role === "user"
+                          ? "ml-auto bg-orange-600 text-white"
+                          : "bg-white text-stone-800 dark:bg-stone-900 dark:text-stone-100"
+                      } animate-fade-slide`}
+                    >
+                      <span className="sr-only">{m.role === "user" ? "You: " : "Genie: "}</span>
+                      <span className="whitespace-pre-wrap">{m.content}</span>
+                    </div>
                   ))}
-                  <span className="ml-1 text-sm text-stone-500 dark:text-stone-400">Genie is working…</span>
-                </div>
-              )}
 
-              {isEmptyState && (
-                <div className="animate-fade-slide pt-1">
-                  <p className="mb-2 px-1 text-sm font-semibold text-stone-600 dark:text-stone-300">Try asking:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_PROMPTS.map((p) => (
+                  {busy && !streaming && (
+                    <div className="flex items-center gap-1.5 rounded-2xl bg-white px-4 py-3 shadow-sm w-fit dark:bg-stone-900" aria-label="Genie is typing">
+                      {[0, 1, 2].map((i) => (
+                        <span key={i} className="typing-dot h-2 w-2 rounded-full bg-orange-500" />
+                      ))}
+                      <span className="ml-1 text-sm text-stone-500 dark:text-stone-400">Genie is working…</span>
+                    </div>
+                  )}
+
+                  {isEmptyState && (
+                    <div className="animate-fade-slide pt-1">
+                      <p className="mb-2 px-1 text-sm font-semibold text-stone-600 dark:text-stone-300">Try asking:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {QUICK_PROMPTS.map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void send(p)}
+                            className="min-h-[44px] rounded-full border border-orange-300 bg-white px-3.5 text-sm font-medium text-orange-900 shadow-sm hover:bg-orange-50 disabled:opacity-50 dark:bg-stone-900 dark:text-orange-100"
+                          >
+                            {p}
+                          </button>
+                        ))}
+                        {usualText && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void send("I'd like my usual, please")}
+                            className="min-h-[44px] rounded-full bg-orange-600 px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-700 disabled:opacity-50"
+                          >
+                            {usualText}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <RestaurantCards
+                    results={searchCards}
+                    onAdd={(dishId, name) => void addFromCard(dishId, name)}
+                    profile={profile}
+                  />
+                  {menuCard && (
+                    <DishCards
+                      menu={menuCard}
+                      onAdd={(dishId, name) => void addFromCard(dishId, name)}
+                      profile={profile}
+                    />
+                  )}
+
+                  {pendingPreview && (
+                    <div id="confirm-card" className="max-w-[560px]">
+                      <ConfirmationCard
+                        preview={pendingPreview}
+                        profile={profile}
+                        busy={busy}
+                        onYes={() => void send("yes")}
+                        onNo={() => void send("No, please do not place this order")}
+                        onEdit={() => {
+                          setPendingPreview(null);
+                          setInput("I'd like to change something: ");
+                          document.getElementById("genie-composer")?.focus();
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <ToolTrace entries={trace} />
+
+                <form
+                  onSubmit={onSubmit}
+                  className="sticky bottom-0 border-t border-orange-100 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-stone-800 dark:bg-stone-950/95"
+                >
+                  <div className="flex items-end gap-2">
+                    <label htmlFor="genie-composer" className="sr-only">Message Genie</label>
+                    <textarea
+                      id="genie-composer"
+                      rows={2}
+                      placeholder='Try: "order something spicy under 300, no peanuts, I am vegetarian"'
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey) {
+                          e.preventDefault();
+                          void send();
+                        }
+                      }}
+                      className="min-h-[48px] flex-1 resize-none rounded-xl border border-stone-300 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+                    />
+                    {busy ? (
                       <button
-                        key={p}
                         type="button"
-                        disabled={busy}
-                        onClick={() => void send(p)}
-                        className="min-h-[44px] rounded-full border border-orange-300 bg-white px-3.5 text-sm font-medium text-orange-900 shadow-sm hover:bg-orange-50 disabled:opacity-50 dark:bg-stone-900 dark:text-orange-100"
+                        onClick={stopGenerating}
+                        aria-label="Stop generating"
+                        className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-stone-800 px-4 text-sm font-semibold text-white dark:bg-stone-700"
                       >
-                        {p}
+                        <Square className="h-4 w-4" aria-hidden /> Stop
                       </button>
-                    ))}
-                    {usualText && (
+                    ) : (
                       <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void send("I'd like my usual, please")}
-                        className="min-h-[44px] rounded-full bg-orange-600 px-3.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-700 disabled:opacity-50"
+                        type="submit"
+                        aria-label="Send message"
+                        className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-orange-600 px-4 text-base font-semibold text-white shadow-sm hover:bg-orange-700"
                       >
-                        {usualText}
+                        <Send className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Send</span>
                       </button>
                     )}
                   </div>
-                </div>
-              )}
-
-              <RestaurantCards
-                results={searchCards}
+                </form>
+              </div>
+            )}
+            {tab === "restaurants" && (
+              <RestaurantListPage
+                token={token}
                 onAdd={(dishId, name) => void addFromCard(dishId, name)}
                 profile={profile}
               />
-              {menuCard && (
-                <DishCards
-                  menu={menuCard}
-                  onAdd={(dishId, name) => void addFromCard(dishId, name)}
-                  profile={profile}
-                />
-              )}
+            )}
+            {tab === "orders" && (
+              <OrderHistoryPage token={token} />
+            )}
+          </div>
 
-              {pendingPreview && (
-                <div id="confirm-card" className="max-w-[560px]">
-                  <ConfirmationCard
-                    preview={pendingPreview}
-                    profile={profile}
-                    busy={busy}
-                    onYes={() => void send("yes")}
-                    onNo={() => void send("No, please do not place this order")}
-                    onEdit={() => {
-                      setPendingPreview(null);
-                      setInput("I'd like to change something: ");
-                      document.getElementById("genie-composer")?.focus();
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <ToolTrace entries={trace} />
-
-            <form
-              onSubmit={onSubmit}
-              className="sticky bottom-0 border-t border-orange-100 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-stone-800 dark:bg-stone-950/95"
-            >
-              <div className="flex items-end gap-2">
-                <label htmlFor="genie-composer" className="sr-only">Message Genie</label>
-                <textarea
-                  id="genie-composer"
-                  rows={2}
-                  placeholder='Try: "order something spicy under 300, no peanuts, I am vegetarian"'
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void send();
-                    }
-                  }}
-                  className="min-h-[48px] flex-1 resize-none rounded-xl border border-stone-300 px-3 py-2.5 text-base text-stone-900 placeholder:text-stone-400 dark:border-stone-700 dark:bg-stone-900 dark:text-white"
-                />
-                {busy ? (
-                  <button
-                    type="button"
-                    onClick={stopGenerating}
-                    aria-label="Stop generating"
-                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-stone-800 px-4 text-sm font-semibold text-white dark:bg-stone-700"
-                  >
-                    <Square className="h-4 w-4" aria-hidden /> Stop
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    aria-label="Send message"
-                    className="inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-orange-600 px-4 text-base font-semibold text-white shadow-sm hover:bg-orange-700"
-                  >
-                    <Send className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Send</span>
-                  </button>
-                )}
-              </div>
-            </form>
-          </section>
-
-          {/* Desktop right column */}
+          {/* Right column: cart + tracking */}
           <aside className="hidden min-h-0 overflow-y-auto border-l border-orange-100 p-4 lg:block dark:border-stone-800" aria-label="Cart and tracking">
             {cartPanel}
           </aside>
         </div>
       )}
 
-      {/* Mobile/tablet floating cart button + slide-over sheet */}
+      {/* Mobile floating cart button + slide-over sheet */}
       {token && (
         <>
           <button
@@ -807,7 +865,7 @@ export default function Home() {
                 className="absolute inset-0 bg-black/50"
                 onClick={() => setCartOpen(false)}
               />
-              <div className="animate-sheet-in absolute right-0 top-0 h-full w-[88%] max-w-sm overflow-y-auto bg-orange-50 p-3 dark:bg-stone-950">
+              <div className="animate-fade-slide absolute right-0 top-0 h-full w-[88%] max-w-sm overflow-y-auto bg-orange-50 p-3 dark:bg-stone-950">
                 <button
                   type="button"
                   aria-label="Close cart"

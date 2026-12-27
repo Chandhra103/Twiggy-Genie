@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { Clock, MapPin, Pencil, ShieldAlert } from "lucide-react";
+import { dishImageFor, imagePath } from "../lib/imageUtils";
 import type { PendingPreview, UserProfile } from "./types";
 
 export default function ConfirmationCard({
@@ -23,8 +25,8 @@ export default function ConfirmationCard({
   const address = profile?.address
     ? profile.address
     : profile?.city
-      ? `Deliver to your address in ${profile.city}`
-      : "Deliver to your saved address";
+    ? `Deliver to your address in ${profile.city}`
+    : "Deliver to your saved address";
   const over = total > 2000;
 
   return (
@@ -55,7 +57,15 @@ export default function ConfirmationCard({
 
       <ul className="mt-2 divide-y divide-stone-200/70 dark:divide-stone-700">
         {items.map((item) => (
-          <li key={item.dish_id} className="flex justify-between gap-3 py-2 text-sm">
+          <li key={item.dish_id} className="flex items-center gap-3 py-2 text-sm">
+            <Image
+              src={imagePath(dishImageFor(item.name))}
+              alt={item.name || item.dish_id}
+              className="h-8 w-8 shrink-0 rounded-lg object-cover"
+              width={32}
+              height={32}
+              loading="lazy"
+            />
             <span className="text-stone-800 dark:text-stone-100">
               {item.name || item.dish_id} <span className="text-stone-500">× {item.qty}</span>
             </span>

@@ -5,6 +5,7 @@ export type CartItem = {
   qty: number;
   unit_price: number;
   line_total: number;
+  image_url?: string | null;
 };
 
 export type Cart = {
@@ -27,6 +28,8 @@ export type Order = {
 
 export type PendingPreview = Cart & {
   confirmation_id?: string;
+  confirmation_expires_at?: string | null;
+  expires_in_seconds?: number;
   requires_extra_confirmation?: boolean;
   confirmation_count?: number;
 };
@@ -58,6 +61,7 @@ export type RestaurantCard = {
   eta_minutes?: number | null;
   is_open?: boolean;
   dish_preview?: { id: string; name?: string | null; price?: number | null; veg_type?: string | null }[];
+  image_url?: string | null;
 };
 
 export type MenuCard = {
@@ -68,6 +72,7 @@ export type MenuCard = {
     city?: string | null;
     rating?: number | null;
     is_open?: boolean;
+    image_url?: string | null;
   };
   dishes: {
     id: string;
@@ -77,7 +82,33 @@ export type MenuCard = {
     spice_level?: number | null;
     prep_minutes?: number | null;
     allergens?: string[];
+    image_url?: string | null;
   }[];
 };
 
 export const ORDER_FLOW = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+
+export type DishImageMap = Record<string, string>;
+export type CuisineImageMap = Record<string, string>;
+
+export interface OrderStatusInfo {
+  label: string;
+  icon: string;
+}
+
+export const ORDER_STATUS_META: Record<string, OrderStatusInfo> = {
+  PLACED: { label: "Placed", icon: "clipboard" },
+  ACCEPTED: { label: "Accepted", icon: "check-circle" },
+  PREPARING: { label: "Preparing", icon: "chef-hat" },
+  OUT_FOR_DELIVERY: { label: "On the way", icon: "truck" },
+  DELIVERED: { label: "Delivered", icon: "package-check" },
+};
+
+export const CITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
+  Bengaluru: { lat: 12.9716, lng: 77.5946 },
+  Mumbai: { lat: 19.0760, lng: 72.8777 },
+  Delhi: { lat: 28.7041, lng: 77.1025 },
+  Hyderabad: { lat: 17.3850, lng: 78.4867 },
+  Chennai: { lat: 13.0827, lng: 80.2707 },
+  Pune: { lat: 18.5204, lng: 73.8567 },
+};
